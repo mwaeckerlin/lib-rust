@@ -4,7 +4,7 @@
 
 Eine gemeinsame Implementierung pro UI-Element. Farben, Abstände, Typografie, Interaktion und zugängliches Markup gehören in die Library. Anwendungen liefern Inhalte, Datenquellen und die für ihre Funktionen nötigen Aktionen.
 
-## Cargo-Workspace
+## Zielstruktur des Cargo-Workspace
 
 | Crate | Zuständigkeit |
 | --- | --- |
@@ -14,6 +14,8 @@ Eine gemeinsame Implementierung pro UI-Element. Farben, Abstände, Typografie, I
 
 Gemeinsame Nachrichten- und Konfigurationstypen erhalten bei Bedarf ein Crate, das auf Browser und Server kompiliert. Domänenlogik wie Heizungsdatenpunkte, Poolregister und Aufgabenmodelle bleibt in den Anwendungen. Gemeinsame Widgets nehmen semantische Optionen wie Titel, Wert und Aktionen entgegen. Ihre öffentliche API legt die Gestaltung fest.
 
+Version `0.1.0` exportiert die bestehenden Schnittstellen von `ui-kit` und `live-server` über `mrw-ui` und `mrw-web`. Der Workspace verwendet dieselbe Quellrevision wie VistaPool. Das CSS kommt aus `mrw-ui`, die Startseite und ihr Skript aus `mrw-web`. `mrw-assets` gehört zur Zielstruktur der Extraktion.
+
 ## Extraktion
 
 1. Die bestehenden SmartGuard-Crates `ui-kit` und `live-server` bilden den Ausgangspunkt. Vor dem Umzug werden Herkunft und Lizenz der Bestandteile geprüft. Die Datumsauswahl erhält eine unabhängige Zeitlogik. Heizkreistypen und deren gespeicherte Konfiguration bleiben bei der App.
@@ -22,6 +24,6 @@ Gemeinsame Nachrichten- und Konfigurationstypen erhalten bei Bedarf ein Crate, d
 
 ## Versionierung und Veröffentlichung
 
-Ein Git-Tag bezeichnet eine gemeinsam geprüfte Workspace-Version. Die CI baut die Browser-Crates für `wasm32-unknown-unknown` und die Server-Crates nativ. Die drei Anwendungen prüfen den Library-Commit vor der Freigabe. Der Tag zeigt auf diesen Commit. Jede App hält die aufgelöste Revision in ihrem `Cargo.lock` fest und baut mit `--locked`.
+Ein Git-Tag bezeichnet eine Workspace-Version. Die CI baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für `wasm32-unknown-unknown`. Bei der Umstellung prüfen die Anwendungen die Integration in ihren eigenen Builds. Jede App hält die aufgelöste Revision in ihrem `Cargo.lock` fest und baut mit `--locked`.
 
 Git-Tags sind die erste Bezugsquelle. Sobald die Bibliothek öffentlich nutzbar sein soll, können dafür freigegebene Crates mit `cargo publish -p <crate>` auf crates.io veröffentlicht werden. Crates, von denen andere abhängen, werden zuerst veröffentlicht.

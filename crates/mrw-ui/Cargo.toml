@@ -1,0 +1,11 @@
+[package]
+name = "mrw-ui"
+description = "Shared browser components and styles for MRW applications"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+ui-kit.workspace = true

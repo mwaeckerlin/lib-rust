@@ -1,0 +1,11 @@
+[package]
+name = "mrw-web"
+description = "Shared startup assets and live WebSockets for MRW applications"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+live-server.workspace = true

@@ -1,0 +1,21 @@
+default:
+  image: rust:latest
+  interruptible: true
+
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH'
+
+cargo:
+  timeout: 20m
+  script:
+    - rustup target add wasm32-unknown-unknown
+    - cargo build --workspace --locked
+    - cargo test --workspace --locked
+    - cargo build --locked -p mrw-ui --target wasm32-unknown-unknown

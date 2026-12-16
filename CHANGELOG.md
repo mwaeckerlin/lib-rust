@@ -1,0 +1,3 @@
+- 2026-12-16 **0.1.0**
+    - Anwendungen können die vorhandenen SmartGuard-Komponenten, das CSS, die Startseite und die WebSocket-Bausteine als Cargo-Abhängigkeiten einbinden.
+    - GitLab baut den Workspace und prüft `mrw-ui` zusätzlich für WebAssembly.
