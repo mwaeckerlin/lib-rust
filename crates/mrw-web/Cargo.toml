@@ -8,7 +8,8 @@ repository.workspace = true
 publish = false
 
 [features]
-oidc = ["dep:base64", "dep:jsonwebtoken", "dep:reqwest", "dep:serde", "dep:sha2"]
+oidc = ["dep:base64", "dep:jsonwebtoken", "dep:reqwest", "dep:sha2"]
+recording = ["dep:mrw-time", "dep:sqlx"]
 
 [dependencies]
 axum = { workspace = true, features = ["ws"] }
@@ -16,8 +17,11 @@ base64 = { version = "0.22", optional = true }
 getrandom = "0.3"
 jsonwebtoken = { version = "9", optional = true }
 mrw-assets = { path = "../mrw-assets" }
+mrw-time = { path = "../mrw-time", optional = true }
 reqwest = { version = "0.12", optional = true, default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
-serde = { workspace = true, optional = true }
+serde.workspace = true
 serde_json.workspace = true
 sha2 = { version = "0.10", optional = true }
+sqlx = { version = "0.9.1", optional = true, default-features = false, features = ["runtime-tokio", "tls-rustls-ring-webpki", "any", "postgres", "mysql", "mysql-rsa"] }
 tokio.workspace = true
+url = "2"

@@ -1,11 +1,15 @@
 //! Read-only WebSocket transport for application live views.
 
 pub mod config;
+pub mod database;
 pub mod documentation;
 pub mod operating;
 #[cfg(feature = "oidc")]
 pub mod oidc;
+#[cfg(feature = "recording")]
+pub mod recorder;
 pub mod secrets;
+pub mod sessions;
 pub mod startup;
 
 use axum::extract::{WebSocketUpgrade, ws::{Message, WebSocket}};

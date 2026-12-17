@@ -18,3 +18,6 @@
 - 2026-12-17 **0.1.5**
     - Anwendungen liefern die Inhalte für Anmeldung, Messpunktetabellen, Verlauf, Formulare und Berichte. Die Bibliothek rendert die gemeinsamen Felder und Seitenrahmen.
     - Die Datumsauswahl, die Darstellung strukturierter Texte und Browser-Downloads verwenden jeweils eine gemeinsame Implementierung.
+- 2026-12-17 **0.1.6**
+    - SmartGuard und VistaPool verwenden dieselben Sitzungsabläufe, Datenbankeinstellungen, Messintervalle und SQL-Funktionen für aufgezeichnete Werte.
+    - SmartGuard, VistaPool und ToDo verwenden dieselbe Umsetzung von SQL-Platzhaltern für PostgreSQL.

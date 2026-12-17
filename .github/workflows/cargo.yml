@@ -25,5 +25,7 @@ jobs:
         run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
       - name: Build and test
         run: cargo +stable test --workspace --all-features --locked
+      - name: Check the server crate without optional features
+        run: cargo +stable check --locked -p mrw-web --no-default-features
       - name: Build browser bridge
         run: cargo +stable build --locked -p mrw-ui --features browser-bridge --target wasm32-unknown-unknown

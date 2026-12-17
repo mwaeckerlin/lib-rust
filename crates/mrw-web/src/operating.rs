@@ -42,6 +42,25 @@ pub struct Field {
     pub default: &'static str,
 }
 
+const SECOND: u64 = 1000;
+const MINUTE: u64 = 60 * SECOND;
+const DAY: u64 = 24 * 60 * MINUTE;
+const RETENTION: Kind = Kind::Retention(Bounds { min_ms: DAY, max_ms: 1000 * 365 * DAY, min: "1d", max: "1000y" });
+
+pub const POLL_INTERVAL: Bounds = Bounds { min_ms: SECOND, max_ms: DAY, min: "1s", max: "1d" };
+pub const RECORDER_INTERVAL: Field = Field { name: "RECORDER_INTERVAL", kind: Kind::Duration(POLL_INTERVAL), default: "60s" };
+pub const RECORDER_KEEPALIVE: Field = Field {
+    name: "RECORDER_KEEPALIVE",
+    kind: Kind::Duration(Bounds { min_ms: MINUTE, max_ms: DAY, min: "1m", max: "1d" }),
+    default: "15m",
+};
+pub const RECORDER_RAW_RETENTION: Field = Field { name: "RECORDER_RAW_RETENTION", kind: RETENTION, default: "" };
+pub const RECORDER_AGGREGATE_RETENTION: Field = Field { name: "RECORDER_AGGREGATE_RETENTION", kind: RETENTION, default: "" };
+pub const CHANGES_RETENTION: Field = Field { name: "CHANGES_RETENTION", kind: RETENTION, default: "" };
+pub const HISTORY_MAX_POINTS: Field = Field { name: "HISTORY_MAX_POINTS", kind: Kind::Count { min: 10, max: 100_000 }, default: "1000" };
+pub const SESSION_IDLE_TIMEOUT: Field = Field { name: "SESSION_IDLE_TIMEOUT", kind: Kind::Limit(SESSION_TIMEOUT_BOUNDS), default: "" };
+pub const SESSION_MAX_AGE: Field = Field { name: "SESSION_MAX_AGE", kind: Kind::Limit(SESSION_TIMEOUT_BOUNDS), default: "" };
+
 /// A parsed value of one field.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Parsed {
@@ -193,6 +212,35 @@ pub fn effective<'a>(field: &'a Field, variables: &'a BTreeMap<String, String>, 
     } else {
         (field.default, Source::Default)
     }
+}
+
+/// Keeps valid stored values and reports the fields rejected by individual or combined validation.
+pub fn usable_dialog(
+    fields: &[Field],
+    mut dialog: BTreeMap<String, String>,
+    resolve: impl Fn(&BTreeMap<String, String>) -> Result<(), OperatingError>,
+) -> (BTreeMap<String, String>, Vec<(String, String, String)>) {
+    let mut dropped = Vec::new();
+    dialog.retain(|name, value| match fields.iter().find(|field| field.name == name).map(|field| parse(field, value)) {
+        Some(Ok(_)) => true,
+        Some(Err(error)) => {
+            dropped.push((name.clone(), value.clone(), error.to_string()));
+            false
+        }
+        None => {
+            dropped.push((name.clone(), value.clone(), format!("{name} is no setting of the dialog")));
+            false
+        }
+    });
+    while let Err(error) = resolve(&dialog) {
+        let names: Vec<_> = error.concerned().into_iter().filter(|name| dialog.contains_key(*name)).collect();
+        if names.is_empty() { break; }
+        for name in names {
+            let value = dialog.remove(name).unwrap_or_default();
+            dropped.push((name.to_owned(), value, error.to_string()));
+        }
+    }
+    (dialog, dropped)
 }
 
 /// Applies the precedence of persisted values, environment variables and defaults to each field.

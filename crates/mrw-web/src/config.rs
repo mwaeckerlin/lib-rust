@@ -4,6 +4,21 @@ use std::time::Duration;
 
 pub const MAX_SECONDS: f64 = 1000.0 * 365.0 * 86400.0;
 
+#[derive(Debug, PartialEq)]
+pub struct SettingsError(pub String);
+
+impl std::fmt::Display for SettingsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl From<crate::operating::OperatingError> for SettingsError {
+    fn from(error: crate::operating::OperatingError) -> Self {
+        Self(error.to_string())
+    }
+}
+
 pub fn normalize_base_path(text: &str) -> Option<String> {
     let inner = text.trim().trim_matches('/');
     let valid = inner.split('/').all(|segment| {

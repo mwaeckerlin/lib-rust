@@ -3,6 +3,15 @@
 use std::fmt::Write;
 use std::path::Path;
 
+#[derive(Clone, PartialEq)]
+pub struct Secret(pub String);
+
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("<redacted>")
+    }
+}
+
 /// Encodes the SHA-256 digest of a value in unpadded base64url.
 #[cfg(feature = "oidc")]
 pub fn sha256_urlsafe(value: &str) -> String {
@@ -25,6 +34,10 @@ pub fn read_secret(path: &Path) -> Result<String, String> {
 pub fn random_token() -> String {
     let mut bytes = [0u8; 32];
     getrandom::fill(&mut bytes).expect("the operating system provides random numbers");
+    hex(&bytes)
+}
+
+pub fn hex(bytes: &[u8]) -> String {
     let mut token = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
         write!(token, "{byte:02x}").expect("writing to a String succeeds");
