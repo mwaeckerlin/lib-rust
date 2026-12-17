@@ -1,6 +1,30 @@
 use leptos::prelude::*;
 
 #[component]
+pub fn AdjustmentPage(heading: AnyView, children: Children) -> impl IntoView {
+    view! {
+        <section class="shift-page">
+            <header class="with-help" data-shift="settle">{heading}</header>
+            <div class="adjustment-grid">{children()}</div>
+        </section>
+    }
+}
+
+#[component]
+pub fn ReportedValue(text: String) -> impl IntoView {
+    view! { <p class="reported">{text}</p> }
+}
+
+#[component]
+pub fn EditableValue(value: ViewFn, label: Signal<String>, blocked: Signal<bool>, editing: RwSignal<bool>) -> impl IntoView {
+    view! {
+        <span>{value.run()}</span>
+        <button type="button" disabled=move || blocked.get() aria-expanded=move || editing.get().to_string()
+            on:click=move |_| editing.update(|shown| *shown = !*shown)>{move || label.get()}</button>
+    }
+}
+
+#[component]
 pub fn AdjustmentPanel(heading: String, title: Signal<String>, children: Children) -> impl IntoView {
     view! {
         <section class="adjustment-panel">

@@ -22,6 +22,7 @@ pub mod feedback;
 pub mod format;
 pub mod header;
 pub mod help;
+pub mod history;
 pub mod icons;
 pub mod labels;
 pub mod live;
@@ -32,7 +33,9 @@ pub mod pages;
 pub mod period;
 pub mod pie_chart;
 pub mod popover;
+pub mod preferences;
 pub mod reading;
+pub mod report;
 pub mod startup;
 pub mod system;
 pub mod summary;
@@ -177,12 +180,15 @@ mod tests {
         ("format.rs", include_str!("format.rs")),
         ("header.rs", include_str!("header.rs")),
         ("help.rs", include_str!("help.rs")),
+        ("history.rs", include_str!("history.rs")),
         ("icons.rs", include_str!("icons.rs")),
         ("live.rs", include_str!("live.rs")),
         ("period.rs", include_str!("period.rs")),
         ("pie_chart.rs", include_str!("pie_chart.rs")),
         ("popover.rs", include_str!("popover.rs")),
+        ("preferences.rs", include_str!("preferences.rs")),
         ("reading.rs", include_str!("reading.rs")),
+        ("report.rs", include_str!("report.rs")),
         ("summary.rs", include_str!("summary.rs")),
         ("system.rs", include_str!("system.rs")),
         ("text.rs", include_str!("text.rs")),

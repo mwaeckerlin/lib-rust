@@ -15,3 +15,6 @@
     - Browser-Komponenten für Betriebseinstellungen, Systemdaten, Steuerung, Berichte und Downloads nutzen gemeinsame Felder, Tabellen, Hilfe und Rückmeldungen.
     - React-Ansichten für Projekte, Revisionen und Aufgaben verwenden die gemeinsamen Dialoge, Eingabefelder und Statusangaben.
     - Der Revisionsverlauf fordert eine ältere Seite pro Seitenende einmal gleichzeitig an und übernimmt die Antwort nur für das aktuelle Seitenende.
+- 2026-12-17 **0.1.5**
+    - Anwendungen liefern die Inhalte für Anmeldung, Messpunktetabellen, Verlauf, Formulare und Berichte. Die Bibliothek rendert die gemeinsamen Felder und Seitenrahmen.
+    - Die Datumsauswahl, die Darstellung strukturierter Texte und Browser-Downloads verwenden jeweils eine gemeinsame Implementierung.

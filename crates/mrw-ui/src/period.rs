@@ -15,6 +15,27 @@ impl Span {
 
 const PRESETS: [(Span, &str); 5] = [(Span::Day,"range.day"), (Span::Week,"range.week"), (Span::Month,"range.month"), (Span::Year,"range.year"), (Span::Range,"energy.span_range")];
 
+#[component]
+pub fn DateField(
+    label: Signal<String>,
+    day: Signal<i64>,
+    on_change: Callback<i64>,
+    #[prop(optional)] name: Option<&'static str>,
+    #[prop(optional_no_strip)] min: Option<i64>,
+    #[prop(optional_no_strip)] max: Option<i64>,
+    #[prop(optional)] focus: bool,
+) -> impl IntoView {
+    view! {
+        <label>{move || label.get()}
+            <input type="date" name=name data-popover-focus=focus.then_some("")
+                prop:value=move || zurich::format_date(day.get()) min=min.map(zurich::format_date) max=max.map(zurich::format_date)
+                on:change=move |event| {
+                    if let Some(selected) = zurich::parse_date(&event_target_value(&event)) { on_change.run(selected); }
+                } />
+        </label>
+    }
+}
+
 pub fn period_control(
     selected: RwSignal<Span>,
     select: impl Fn(Span) + Copy + Send + Sync + 'static,
@@ -41,13 +62,8 @@ pub fn period_control(
                 <crate::popover::Popover anchor=date_button open=date_open.into() on_dismiss=close_date
                     label=Signal::derive(|| t("energy.date")) closable=Signal::derive(|| true) top_layer=true>
                     <div class="period-picker">
-                        <label>
-                            {move || t("energy.date")}
-                            <input type="date" data-popover-focus="" prop:value=move || zurich::format_date(end_day())
-                                on:change=move |ev| if let Some(day) = zurich::parse_date(&event_target_value(&ev)) {
-                                    choose_end(day);
-                                } />
-                        </label>
+                        <DateField label=Signal::derive(|| t("energy.date")) day=Signal::derive(end_day)
+                            focus=true on_change=Callback::new(choose_end) />
                         <button type="button" on:click=move |_| { today(); date_open.set(false); }>
                             {move || t("range.today")}
                         </button>
@@ -63,10 +79,10 @@ pub fn period_control(
             </div>
             {move || (selected.get() == Span::Range).then(|| view! {
                 <div class="period-custom">
-                    <label>{t("energy.from")}<input type="date" name="from" prop:value=move || zurich::format_date(custom.get().0)
-                        on:change=move |ev| if let Some(from) = zurich::parse_date(&event_target_value(&ev)) { choose_custom(from, custom.get_untracked().1.max(from)); } /></label>
-                    <label>{t("energy.to")}<input type="date" name="to" prop:value=move || zurich::format_date(custom.get().1)
-                        on:change=move |ev| if let Some(to) = zurich::parse_date(&event_target_value(&ev)) { choose_custom(custom.get_untracked().0.min(to), to); } /></label>
+                    <DateField label=Signal::derive(|| t("energy.from")) name="from" day=Signal::derive(move || custom.get().0)
+                        on_change=Callback::new(move |from| choose_custom(from, custom.get_untracked().1.max(from))) />
+                    <DateField label=Signal::derive(|| t("energy.to")) name="to" day=Signal::derive(move || custom.get().1)
+                        on_change=Callback::new(move |to| choose_custom(custom.get_untracked().0.min(to), to)) />
                 </div>
             })}
         </fieldset>

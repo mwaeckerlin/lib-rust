@@ -1,6 +1,51 @@
 use leptos::prelude::*;
 
 #[component]
+pub fn DownloadPanel(
+    title: Signal<String>,
+    heading: &'static str,
+    busy: Signal<bool>,
+    choices: AnyView,
+    children: Children,
+) -> impl IntoView {
+    view! {
+        <section class="export" aria-labelledby=heading>
+            <crate::board::CardTitle level=crate::board::CardTitleLevel::Section id=heading>{move || title.get()}</crate::board::CardTitle>
+            <div class="export-form">
+                <div class="export-choices">
+                    <fieldset class="choices" aria-labelledby=heading disabled=move || busy.get()>{choices}</fieldset>
+                </div>
+                {children()}
+            </div>
+        </section>
+    }
+}
+
+#[component]
+pub fn DownloadFormat(text: Signal<String>) -> impl IntoView {
+    view! { <p data-export="format">{move || crate::text::abbreviated(&text.get())}</p> }
+}
+
+#[component]
+pub fn DownloadUnavailable(text: String) -> impl IntoView {
+    view! { <p class="message info" data-export="needs-database">{crate::text::abbreviated(&text)}</p> }
+}
+
+#[component]
+pub fn DownloadFile(href: String, label: String, name: String, on_retrieve: Callback<()>) -> impl IntoView {
+    view! {
+        <a class="export-retrieve" data-export="retrieve" href=href download="" on:click=move |_| on_retrieve.run(())>
+            {label} " " {name}
+        </a>
+    }
+}
+
+#[component]
+pub fn DownloadFailed(text: String) -> impl IntoView {
+    view! { <p class="message error" role="alert" data-export="failed">{text}</p> }
+}
+
+#[component]
 pub fn DownloadChoice(
     key: &'static str,
     label: ViewFn,

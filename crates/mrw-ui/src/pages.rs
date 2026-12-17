@@ -1,6 +1,7 @@
 //! Shared page frames and messages.
 
 use crate::{board::{CardTitle, CardTitleLevel}, header::LanguageChoice, text::{abbreviated, t, tf}};
+use leptos::attr::any_attribute::AnyAttribute;
 use leptos::prelude::*;
 
 #[component]
@@ -146,6 +147,49 @@ pub fn LoginFrame(
 }
 
 #[component]
+pub fn CredentialsForm(
+    user_label: Signal<String>,
+    password_label: Signal<String>,
+    submit_label: Signal<String>,
+    user: RwSignal<String>,
+    password: RwSignal<String>,
+    busy: Signal<bool>,
+    on_submit: Callback<()>,
+) -> impl IntoView {
+    view! {
+        <form on:submit=move |event: leptos::ev::SubmitEvent| {
+            event.prevent_default();
+            on_submit.run(());
+        }>
+            <label>
+                <span>{move || user_label.get()}</span>
+                <input name="username" autocomplete="username" required
+                    prop:value=move || user.get() on:input=move |event| user.set(event_target_value(&event)) />
+            </label>
+            <label>
+                <span>{move || password_label.get()}</span>
+                <input name="password" type="password" autocomplete="current-password" required
+                    prop:value=move || password.get() on:input=move |event| password.set(event_target_value(&event)) />
+            </label>
+            <button type="submit" class="primary" disabled=move || busy.get()>{move || submit_label.get()}</button>
+        </form>
+    }
+}
+
+#[component]
+pub fn LoginPrompt(text: Signal<String>, action: Signal<String>, on_open: Callback<()>) -> impl IntoView {
+    view! {
+        <p>{move || text.get()}</p>
+        <p><button type="button" class="primary" on:click=move |_| on_open.run(())>{move || action.get()}</button></p>
+    }
+}
+
+#[component]
+pub fn LoginIntroduction(children: Children) -> impl IntoView {
+    view! { <div class="login-intro">{children()}</div> }
+}
+
+#[component]
 pub fn OidcStatus(
     pending: Signal<String>,
     reason: Signal<Option<(String, String)>>,
@@ -197,14 +241,69 @@ pub fn ErrorMessage(text: Signal<String>, detail_label: Signal<String>, detail: 
     view! {
         <div class="message error" role="alert">
             <p>{move || text.get()}</p>
-            {(!detail.is_empty()).then(|| view! {
-                <details>
-                    <summary>{move || detail_label.get()}</summary>
-                    <p class="detail">{detail}</p>
-                </details>
-            })}
+            {(!detail.is_empty()).then(|| view! { <ErrorDetails label=detail_label detail=detail /> })}
         </div>
     }
+}
+
+#[component]
+pub fn ErrorDetails(label: Signal<String>, detail: String) -> impl IntoView {
+    view! {
+        <details>
+            <summary>{move || label.get()}</summary>
+            <p class="detail">{detail}</p>
+        </details>
+    }
+}
+
+#[component]
+pub fn TextLink(href: String, label: String, #[prop(optional)] external: bool) -> impl IntoView {
+    view! {
+        <a href=href rel=external.then_some("external noopener") target=external.then_some("_blank")>{label}</a>
+    }
+}
+
+#[component]
+pub fn RetryButton(label: String, on_retry: Callback<()>) -> impl IntoView {
+    view! { <TextButton label=Signal::stored(label) on_click=on_retry /> }
+}
+
+#[derive(Clone, Copy, Default)]
+pub enum TextButtonKind {
+    #[default]
+    Plain,
+    Add,
+    Remove,
+    Reset,
+}
+
+#[component]
+pub fn TextButton(
+    label: Signal<String>,
+    on_click: Callback<()>,
+    #[prop(optional)] disabled: Signal<bool>,
+    #[prop(optional)] kind: TextButtonKind,
+) -> impl IntoView {
+    let class = match kind {
+        TextButtonKind::Plain => None,
+        TextButtonKind::Add => Some("add"),
+        TextButtonKind::Remove => Some("remove"),
+        TextButtonKind::Reset => Some("reset"),
+    };
+    view! {
+        <button type="button" class=class disabled=move || disabled.get() on:click=move |_| on_click.run(())>{move || label.get()}</button>
+    }
+}
+
+pub fn login_reason(
+    reason: impl Fn() -> Option<String> + Send + Sync + 'static,
+    local_text: impl Fn(&str) -> Option<String> + Send + Sync + 'static,
+    failure_text: impl Fn(&str) -> String + Send + Sync + 'static,
+) -> Signal<Option<(String, String)>> {
+    Signal::derive(move || reason().map(|code| {
+        let text = local_text(&format!("reason.{code}")).unwrap_or_else(|| failure_text(&code));
+        (code, text)
+    }))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -220,6 +319,11 @@ pub fn ScrollTable(
     children: Children,
 ) -> impl IntoView {
     list_table(Some(kind), columns, None, children)
+}
+
+#[component]
+pub fn TableRow(#[prop(optional)] attributes: Vec<AnyAttribute>, children: Children) -> impl IntoView {
+    view! { <tr {..attributes}>{children()}</tr> }
 }
 
 #[component]
@@ -319,6 +423,38 @@ pub fn LoadingMessage(text: Signal<String>) -> impl IntoView {
     view! { <p class="message info" role="status">{move || text.get()}</p> }
 }
 
+#[derive(Clone, Copy, Default)]
+pub enum NoticeKind {
+    #[default]
+    Text,
+    Status,
+    Info,
+    Warning,
+    Error,
+}
+
+#[component]
+pub fn Notice(text: String, #[prop(optional)] kind: NoticeKind) -> impl IntoView {
+    let (class, role) = match kind {
+        NoticeKind::Text => (None, None),
+        NoticeKind::Status => (None, Some("status")),
+        NoticeKind::Info => (Some("message info"), None),
+        NoticeKind::Warning => (Some("message warning"), None),
+        NoticeKind::Error => (Some("message error"), Some("alert")),
+    };
+    view! { <p class=class role=role>{text}</p> }
+}
+
+#[component]
+pub fn TextParagraph(text: Signal<String>) -> impl IntoView {
+    view! { <p>{move || text.get()}</p> }
+}
+
+#[component]
+pub fn ValueLoading(text: String) -> impl IntoView {
+    view! { <p class="loading" data-state="loading">{text}</p> }
+}
+
 #[component]
 pub fn ProblemsTable(columns: Vec<(&'static str, &'static str)>, empty: bool, children: Children) -> impl IntoView {
     if empty {
@@ -335,6 +471,16 @@ pub fn ChangeLogFrame(heading: AnyView, children: Children) -> impl IntoView {
             {children()}
         </section>
     }
+}
+
+#[component]
+pub fn ChangeLogFilters(children: Children) -> impl IntoView {
+    view! { <div class="filters">{children()}</div> }
+}
+
+#[component]
+pub fn UnreadProblems(text: String) -> impl IntoView {
+    view! { <p class="message info" data-errors="unread">{text}</p> }
 }
 
 #[component]
@@ -377,5 +523,36 @@ pub fn ApplicationLayout(header: ViewFn, children: Children) -> impl IntoView {
             {header.run()}
             <main id="main" class="app-main">{children()}</main>
         </div>
+    }
+}
+
+#[component]
+pub fn OverviewFrame(
+    #[prop(optional)] first_round: Signal<bool>,
+    on_pointer_down: Callback<leptos::ev::PointerEvent>,
+    on_key_down: Callback<leptos::ev::KeyboardEvent>,
+    children: Children,
+) -> impl IntoView {
+    view! {
+        <section class="overview" data-first-live-round=move || first_round.get().then_some("")
+            on:pointerdown=move |event| on_pointer_down.run(event)
+            on:keydown=move |event| on_key_down.run(event)>
+            {children()}
+        </section>
+    }
+}
+
+#[component]
+pub fn OverviewSource(active: bool, children: Children) -> impl IntoView {
+    view! { <p class="source" data-recorder={if active { "active" } else { "inactive" }}>{children()}</p> }
+}
+
+#[component]
+pub fn AlarmMessage(title: String, body: String) -> impl IntoView {
+    view! {
+        <section class="message alarm error" role="status" aria-live="polite" data-state="error">
+            <h2>{title}</h2>
+            <p>{body}</p>
+        </section>
     }
 }

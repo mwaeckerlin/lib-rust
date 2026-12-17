@@ -37,7 +37,51 @@ pub fn time_control(id: String, value: String, editable: bool, set: impl Fn(Stri
 }
 
 pub fn check_control(id: String, value: bool, editable: bool, set: impl Fn(bool) + 'static) -> AnyView {
-    view! { <input id=id type="checkbox" prop:checked=value disabled=!editable on:change=move |ev| set(event_target_checked(&ev)) /> }.into_any()
+    optional_check_control(id, Some(value), editable, set)
+}
+
+pub fn optional_check_control(id: String, value: Option<bool>, editable: bool, set: impl Fn(bool) + 'static) -> AnyView {
+    view! {
+        <input id=id type="checkbox" prop:checked=value.unwrap_or(false) prop:indeterminate=value.is_none()
+            disabled=!editable on:change=move |event| set(event_target_checked(&event)) />
+    }.into_any()
+}
+
+#[derive(Clone, Copy)]
+pub enum CheckLabelKind {
+    Option,
+    Weekday,
+}
+
+#[component]
+pub fn CheckLabel(id: String, text: String, kind: CheckLabelKind, children: Children) -> impl IntoView {
+    let class = match kind { CheckLabelKind::Option => "option", CheckLabelKind::Weekday => "weekday" };
+    view! { <label class=class for=id>{children()}{text}</label> }
+}
+
+#[derive(Clone, Copy)]
+pub enum FormLayoutKind {
+    Row,
+    Template,
+    Shares,
+    Columns,
+    Panels,
+    WideFields,
+    Stack,
+}
+
+#[component]
+pub fn FormLayout(kind: FormLayoutKind, contents: AnyView) -> impl IntoView {
+    let class = match kind {
+        FormLayoutKind::Row => "schedule-row",
+        FormLayoutKind::Template => "schedule-row energy-template",
+        FormLayoutKind::Shares => "schedule-row shares",
+        FormLayoutKind::Columns => "wide-settings-columns",
+        FormLayoutKind::Panels => "schedule-panels",
+        FormLayoutKind::WideFields => "wide-setting-fields",
+        FormLayoutKind::Stack => "settings-stack",
+    };
+    view! { <div class=class>{contents}</div> }
 }
 
 pub fn select_control(
@@ -320,25 +364,50 @@ pub fn ChoiceField(
     id: String, label: Signal<String>, draft: RwSignal<String>, options: Vec<(String, Signal<String>)>, on_edit: Callback<()>,
     #[prop(optional)] name: Option<&'static str>,
 ) -> impl IntoView {
+    view! { <ChoiceSelect id=id name=name label=label value=draft.into() options=options
+        on_change=Callback::new(move |value| { draft.set(value); on_edit.run(()); }) /> }
+}
+
+#[component]
+pub fn ChoiceSelect(
+    #[prop(optional)] id: Option<String>,
+    #[prop(optional_no_strip)] name: Option<&'static str>,
+    label: Signal<String>,
+    value: Signal<String>,
+    options: Vec<(String, Signal<String>)>,
+    on_change: Callback<String>,
+) -> impl IntoView {
     view! {
         <select
             id=id
             name=name
             aria-label=move || label.get()
-            prop:value=move || draft.get()
-            on:change=move |ev| {
-                draft.set(event_target_value(&ev));
-                on_edit.run(());
-            }
+            prop:value=move || value.get()
+            on:change=move |event| on_change.run(event_target_value(&event))
         >
             {options
                 .into_iter()
-                .map(|(value, text)| {
-                    let selected = value.clone();
-                    view! { <option value=value selected=move || draft.get() == selected>{move || text.get()}</option> }
+                .map(|(key, text)| {
+                    let selected = key.clone();
+                    view! { <option value=key selected=move || value.get() == selected>{move || text.get()}</option> }
                 })
                 .collect_view()}
         </select>
+    }
+}
+
+#[component]
+pub fn LabeledChoice(
+    name: &'static str,
+    label: Signal<String>,
+    value: Signal<String>,
+    options: Vec<(String, Signal<String>)>,
+    on_change: Callback<String>,
+) -> impl IntoView {
+    view! {
+        <label>{move || label.get()}
+            <ChoiceSelect name=Some(name) label=label value=value options=options on_change=on_change />
+        </label>
     }
 }
 

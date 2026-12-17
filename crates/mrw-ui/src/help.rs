@@ -37,48 +37,29 @@ pub fn label_with_help(label: Signal<String>, trigger: AnyView) -> AnyView {
     attach_help(label, trigger, |text| text.to_owned().into_any())
 }
 
-/// A block of a help text: a paragraph, or the items of a list.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Block {
-    Paragraph(String),
-    List(Vec<String>),
+pub fn heading_caption(label: Signal<String>) -> HelpCaption {
+    Callback::new(move |trigger| view! {
+        <h1 aria-label=move || label.get()>{label_with_help(label, trigger)}</h1>
+    }.into_any())
 }
 
-/// The blocks of a help text; a text without line breaks is one paragraph.
-pub fn blocks(text: &str) -> Vec<Block> {
-    let mut out = Vec::new();
-    let mut paragraph: Vec<&str> = Vec::new();
-    let mut items: Vec<String> = Vec::new();
-    let flush_paragraph = |paragraph: &mut Vec<&str>, out: &mut Vec<Block>| {
-        if !paragraph.is_empty() {
-            out.push(Block::Paragraph(paragraph.join(" ")));
-            paragraph.clear();
-        }
-    };
-    let flush_items = |items: &mut Vec<String>, out: &mut Vec<Block>| {
-        if !items.is_empty() {
-            out.push(Block::List(std::mem::take(items)));
-        }
-    };
-    for line in text.lines().map(str::trim) {
-        if let Some(item) = line.strip_prefix('-').filter(|rest| rest.is_empty() || rest.starts_with(' ')) {
-            flush_paragraph(&mut paragraph, &mut out);
-            let item = item.trim();
-            if !item.is_empty() {
-                items.push(item.to_owned());
-            }
-        } else if line.is_empty() {
-            flush_paragraph(&mut paragraph, &mut out);
-            flush_items(&mut items, &mut out);
-        } else {
-            flush_items(&mut items, &mut out);
-            paragraph.push(line);
-        }
-    }
-    flush_paragraph(&mut paragraph, &mut out);
-    flush_items(&mut items, &mut out);
-    out
+pub fn section_caption(label: Signal<String>, id: &'static str) -> HelpCaption {
+    Callback::new(move |trigger| view! {
+        <h2 id=id aria-label=move || label.get()>{label_with_help(label, trigger)}</h2>
+    }.into_any())
 }
+
+pub fn subsection_caption(label: Signal<String>, id: Option<String>) -> HelpCaption {
+    Callback::new(move |trigger| view! {
+        <h3 id=id.clone() aria-label=move || label.get()>{label_with_help(label, trigger)}</h3>
+    }.into_any())
+}
+
+pub fn paragraph_caption(label: Signal<String>) -> HelpCaption {
+    Callback::new(move |trigger| view! { <p>{label_with_help(label, trigger)}</p> }.into_any())
+}
+
+pub use mrw_assets::text::{Block, blocks};
 
 /// A piece of a block: text, or a link token `[[kind:value]]`.
 #[derive(Clone, Debug, PartialEq, Eq)]

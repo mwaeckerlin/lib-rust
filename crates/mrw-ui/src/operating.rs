@@ -215,6 +215,49 @@ pub fn SettingsFrame(children: Children) -> impl IntoView {
 }
 
 #[component]
+pub fn SettingsSection(id: &'static str, heading: &'static str, title: Signal<String>, children: Children) -> impl IntoView {
+    view! {
+        <section class="settings-section" id=id aria-labelledby=heading>
+            <h2 id=heading tabindex="-1">{move || title.get()}</h2>
+            {children()}
+        </section>
+    }
+}
+
+#[component]
+pub fn ShowAllSettings(label: Signal<String>, on_show: Callback<()>) -> impl IntoView {
+    view! {
+        <p class="actions">
+            <crate::pages::TextButton label=label on_click=on_show attr:data-action="show-all-settings" />
+        </p>
+    }
+}
+
+#[component]
+pub fn ServiceConnection(
+    title: Signal<String>,
+    state: String,
+    text: String,
+    #[prop(optional_no_strip)] reset_label: Option<Signal<String>>,
+    busy: Signal<bool>,
+    on_reset: Callback<()>,
+    children: Children,
+) -> impl IntoView {
+    view! {
+        <section class="service-connection" data-recorder-login=state>
+            <h2>{move || title.get()}</h2>
+            <div class="service-connection-status">
+                <p data-field="recorder-login" role="status">{text}</p>
+                {reset_label.map(|label| view! {
+                    <crate::pages::TextButton kind=crate::pages::TextButtonKind::Reset label=label disabled=busy on_click=on_reset />
+                })}
+            </div>
+            {children()}
+        </section>
+    }
+}
+
+#[component]
 pub fn SettingsDraft(
     #[prop(optional)] disabled: Signal<bool>,
     #[prop(into)] service: ViewFn,

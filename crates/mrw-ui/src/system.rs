@@ -273,3 +273,84 @@ pub fn InventoryLayout(primary: AnyView, catalogue: AnyView, children: Children)
         <div class="system-inventory">{children()}</div>
     }
 }
+
+#[component]
+pub fn DeviceLayout(
+    key: String,
+    heading: AnyView,
+    status: ViewFn,
+    designation: Signal<Option<String>>,
+    detail: ViewFn,
+    groups: AnyView,
+    #[prop(optional)] history: ViewFn,
+) -> impl IntoView {
+    view! {
+        <section class="unit" data-unit=key>
+            <header class="device-heading">
+                <div class="device-identity">
+                    <div class="device-name">
+                        {heading}
+                        <span class="device-operation" role="status">{move || status.run()}</span>
+                    </div>
+                    {move || designation.get().map(|kind| view! { <small class="unit-designation">{kind}</small> })}
+                    {move || detail.run()}
+                </div>
+            </header>
+            <div class="unit-groups">{groups}</div>
+            {history.run()}
+        </section>
+    }
+}
+
+#[component]
+pub fn DatapointTable(
+    heading_id: String,
+    title: Signal<String>,
+    columns: Vec<(&'static str, &'static str)>,
+    hidden: Signal<bool>,
+    children: Children,
+) -> impl IntoView {
+    let labelled_by = heading_id.clone();
+    view! {
+        <section class="datapoints" aria-labelledby=labelled_by hidden=move || hidden.get()>
+            <h2 id=heading_id>{move || title.get()}</h2>
+            <ScrollArea>
+                <table class="datapoints-table">
+                    <colgroup>{columns.iter().map(|&(class, _)| view! { <col class=class /> }).collect_view()}</colgroup>
+                    <thead><tr>{columns.into_iter().map(|(_, key)| view! { <th scope="col">{move || crate::text::t(key)}</th> }).collect_view()}</tr></thead>
+                    <tbody>{children()}</tbody>
+                </table>
+            </ScrollArea>
+        </section>
+    }
+}
+
+#[component]
+pub fn DeviceIndicator(state: &'static str, label: String, tooltip: bool) -> impl IntoView {
+    if tooltip {
+        let accessible_label = label.clone();
+        view! {
+            <span class="device-status device-indicator dot" data-state=state role="img" tabindex="0" aria-label=accessible_label>
+                <span class="device-status-tip" aria-hidden="true">{label}</span>
+            </span>
+        }.into_any()
+    } else {
+        view! { <span class="device-status dot" data-state=state>{label}</span> }.into_any()
+    }
+}
+
+#[component]
+pub fn DatapointRow(label: AnyView, range: Signal<String>, children: Children) -> impl IntoView {
+    view! {
+        <tr>
+            <th scope="row"><span class="point-label">{label}</span></th>
+            {children()}
+            <td class="range">{move || range.get()}</td>
+        </tr>
+    }
+}
+
+#[component]
+pub fn DatapointActions(children: Children) -> impl IntoView {
+    view! { <span class="row-actions">{children()}</span> }
+}

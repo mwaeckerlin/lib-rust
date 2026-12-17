@@ -1,5 +1,7 @@
 //! Browser assets compiled into any application that serves the shared interface.
 
+pub mod text;
+
 /// Theme and component styles for the shared interface.
 pub const STYLE: &str = concat!(
     include_str!("../ui-kit.css"), "\n",
