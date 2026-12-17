@@ -7,3 +7,5 @@
     - Die WebAssembly-Schnittstelle rendert den gemeinsamen Header auch in JavaScript-Anwendungen. Sie nimmt Navigation, Benutzer, Status und Farbdaten aus der Anwendung entgegen.
     - Die interaktive Baumansicht und die SVG- und HTML-Ausgabe liegen in `mrw-tree`. Die API-Referenz verwendet einen gemeinsamen Seitenrahmen.
     - Der eigene Bibliothekscode steht unter MIT.
+- 2026-12-17 **0.1.2**
+    - Meldungen sind so breit wie ihr Inhalt. Lange Meldungen begrenzen die Zeilenlänge und brechen auf schmalen Bildschirmen um.

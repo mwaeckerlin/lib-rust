@@ -1,0 +1,7 @@
+:where(.message, .notice, .workspace-message, .drawing-error) {
+  --message-line-length: 65ch;
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: min(100%, var(--message-line-length));
+  overflow-wrap: anywhere;
+}

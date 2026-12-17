@@ -1,6 +1,7 @@
 # Funktionen
 
 - **F1 Gemeinsame Browser-Oberfläche.** `mrw-ui` stellt die Komponenten und Übersetzungsschlüssel bereit. `mrw-assets` enthält Design-Tokens und die Styles für Komponenten, Formulare und Berichte.
+- Kurze Status- und Fehlermeldungen passen ihre Breite dem Inhalt an. Längere Texte brechen bei begrenzter Zeilenlänge um.
 - **F2 Gemeinsamer Server-Code.** `mrw-web` stellt Startseite, Startskript, Stylesheet und WebSocket-Funktionen bereit.
 - **F3 Cargo-Pipeline.** GitHub Actions baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für WebAssembly.
 - **F4 Kalender.** `mrw-time` bietet Kalenderfunktionen für UTC und Europa/Zurich.

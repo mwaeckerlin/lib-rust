@@ -9,8 +9,8 @@ Die [Architektur](ARCHITECTURE.md) beschreibt die Aufteilung und die Reihenfolge
 Cargo schreibt die Abhängigkeit ins Manifest der Anwendung und hält die aufgelöste Revision in deren `Cargo.lock` fest.
 
 ```sh
-cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.1
-cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.1
+cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.2
+cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.2
 cargo build --locked -p frontend --target wasm32-unknown-unknown
 ```
 

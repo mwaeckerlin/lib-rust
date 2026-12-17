@@ -55,7 +55,9 @@ mod tests {
         assert!(body.contains(r#"<base href="/pool.v1/">"#));
         assert!(body.contains(r#"src="mrw-pool.png""#));
         assert_eq!(read("system").unwrap().1, body.into_bytes());
-        assert_eq!(read("ui-kit.css").unwrap().1, mrw_assets::STYLE.as_bytes());
+        let ui_css = read("ui-kit.css").unwrap().1;
+        assert_eq!(ui_css, mrw_assets::STYLE.as_bytes());
+        assert!(ui_css.ends_with(mrw_assets::MESSAGE_LAYOUT.as_bytes()));
         assert!(read("missing.asset").is_none());
     }
 }
