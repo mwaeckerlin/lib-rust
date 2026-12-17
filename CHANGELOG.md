@@ -1,3 +1,9 @@
 - 2026-12-16 **0.1.0**
     - Anwendungen können die vorhandenen SmartGuard-Komponenten, das CSS, die Startseite und die WebSocket-Bausteine als Cargo-Abhängigkeiten einbinden.
-    - GitLab baut den Workspace und prüft `mrw-ui` zusätzlich für WebAssembly.
+    - GitHub Actions baut den Workspace und prüft `mrw-ui` zusätzlich für WebAssembly.
+- 2026-12-17 **0.1.1**
+    - Komponenten, CSS, Startseite und Socket-Code liegen im Workspace. Formulare und Tabellen bieten allgemeine Varianten.
+    - `mrw-web` stellt OpenID Connect als Cargo-Feature bereit. `mrw-time` teilt die Kalenderfunktionen mit den Anwendungen.
+    - Die WebAssembly-Schnittstelle rendert den gemeinsamen Header auch in JavaScript-Anwendungen. Sie nimmt Navigation, Benutzer, Status und Farbdaten aus der Anwendung entgegen.
+    - Die interaktive Baumansicht und die SVG- und HTML-Ausgabe liegen in `mrw-tree`. Die API-Referenz verwendet einen gemeinsamen Seitenrahmen.
+    - Der eigene Bibliothekscode steht unter MIT.

@@ -1,0 +1,7 @@
+.api-reference { max-inline-size: 75rem; margin-inline: auto; overflow-wrap: anywhere; }
+.api-reference :is(form, label) { display: grid; gap: var(--short); }
+.api-reference form { max-inline-size: 50rem; gap: var(--gap); }
+.api-reference :is(input, textarea, select) { inline-size: 100%; max-inline-size: 100%; }
+.api-reference textarea { min-block-size: 10rem; }
+.api-reference pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.api-reference article { border-block-end: var(--hairline) solid var(--line); padding-block: var(--short); }

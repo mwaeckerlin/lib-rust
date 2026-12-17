@@ -1,0 +1,8 @@
+[package]
+name = "mrw-assets"
+description = "Styles and browser assets for MRW applications"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false

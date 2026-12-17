@@ -1,4 +1,5 @@
 # Offene Arbeiten
 
-- Source von `ui-kit` und `live-server` gemäss [Architektur](ARCHITECTURE.md#extraktion) aus SmartGuard auslagern.
-- SmartGuard, VistaPool und ToDo auf die gemeinsamen Crates umstellen.
+- SmartGuard und VistaPool auf denselben veröffentlichten Tag umstellen und die Browser-Prüfungen beider Anwendungen ausführen.
+- Anwendungsansichten einzeln prüfen und weitere wiederverwendbare Komponenten auslagern.
+- ToDo-Ansichten und Styles gemäss [Architektur](ARCHITECTURE.md#extraktion) in die gemeinsame Oberfläche integrieren.

@@ -1,17 +1,20 @@
 [workspace]
-members = ["crates/mrw-ui", "crates/mrw-web"]
+members = ["crates/mrw-assets", "crates/mrw-time", "crates/mrw-tree", "crates/mrw-ui", "crates/mrw-web"]
+exclude = ["vendor/paste"]
 resolver = "3"
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
-license = "GPL-3.0-or-later"
-repository = "https://gitlab.com/mwaeckerlin/lib-rust"
+license = "MIT"
+repository = "https://github.com/mwaeckerlin/lib-rust"
 
 [workspace.dependencies]
-ui-kit = { git = "https://github.com/mwaeckerlin/meiertobler-ui", rev = "f82a85ac64c9edc1892fe47f55547de885d7636b" }
-live-server = { git = "https://github.com/mwaeckerlin/meiertobler-ui", rev = "f82a85ac64c9edc1892fe47f55547de885d7636b" }
+axum = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["macros", "sync", "time"] }
 
 # SECURITY-WORKAROUND: RUSTSEC-2024-0436, see SECURITY-WORKAROUNDS.md
 [patch.crates-io]
-paste = { git = "https://github.com/mwaeckerlin/meiertobler-ui", rev = "f82a85ac64c9edc1892fe47f55547de885d7636b" }
+paste = { path = "vendor/paste" }

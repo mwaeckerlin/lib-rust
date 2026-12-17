@@ -2,8 +2,10 @@
 
 | Funktion | Prüfung |
 | --- | --- |
-| F1 | Der Rustdoc-Test importiert `mrw_ui` und greift auf eine CSS-Variable und einen Übersetzungsschlüssel zu. |
-| F2 | Der Rustdoc-Test ruft `mrw_web::startup::asset` auf und prüft die Startseite unter `/pool/`. |
-| F3 | Der GitLab-Job `cargo` baut mit dem eingecheckten `Cargo.lock`, führt die Rustdoc-Tests aus und kompiliert `mrw-ui` für `wasm32-unknown-unknown`. |
+| F1 | Die übernommenen Komponententests prüfen unter anderem Ansichtsprofile, Diagramme und Design-Tokens. Ein Profil behält Anwendungspräferenzen bei einem Dashboard-Reset. |
+| F2 | Die Startseite und die CSS-Auslieferung werden unter einem Basis-Pfad geprüft. Weitere Tests prüfen den WebSocket-Code. |
+| F3 | Der GitHub-Actions-Job `cargo` baut mit dem eingecheckten `Cargo.lock`, führt die Tests einschliesslich Rustdoc aus und kompiliert `mrw-ui` für `wasm32-unknown-unknown`. |
+| F4 | Der UTC-Kalender prüft die bisher von ToDo unterstützten Datums- und Zeitformate. |
+| F5 | Die übernommenen Renderer-Tests prüfen Formatierung und Mathematik. Die ToDo-Integration vergleicht vollständige SVG- und HTML-Ausgaben mit ihren gespeicherten Referenzen. |
 
 Die lokalen Cargo-Befehle stehen in der [README](README.md#bauen-und-testen).

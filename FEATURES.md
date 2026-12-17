@@ -1,5 +1,7 @@
 # Funktionen
 
-- **F1 Gemeinsame Browser-Oberfläche.** `mrw-ui` stellt die Komponenten, Übersetzungsschlüssel und das Stylesheet von `ui-kit` bereit.
-- **F2 Gemeinsamer Server-Code.** `mrw-web` stellt die Startseite, das Startskript und die WebSocket-Funktionen von `live-server` bereit.
-- **F3 Cargo-Pipeline.** GitLab baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für WebAssembly.
+- **F1 Gemeinsame Browser-Oberfläche.** `mrw-ui` stellt die Komponenten und Übersetzungsschlüssel bereit. `mrw-assets` enthält Design-Tokens und die Styles für Komponenten, Formulare und Berichte.
+- **F2 Gemeinsamer Server-Code.** `mrw-web` stellt Startseite, Startskript, Stylesheet und WebSocket-Funktionen bereit.
+- **F3 Cargo-Pipeline.** GitHub Actions baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für WebAssembly.
+- **F4 Kalender.** `mrw-time` bietet Kalenderfunktionen für UTC und Europa/Zurich.
+- **F5 Baumdiagramme.** `mrw-tree` verarbeitet hierarchische Daten und erzeugt die interaktive Browseransicht sowie SVG und eigenständiges HTML.

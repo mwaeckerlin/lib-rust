@@ -1,0 +1,19 @@
+[package]
+name = "mrw-tree"
+description = "Hierarchical circle layouts and self-contained interactive diagrams"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+base64 = "0.22"
+harfrust = "0.16"
+libm = "0.2"
+mrw-time = { path = "../mrw-time" }
+read-fonts = "0.47"
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+tokio = { workspace = true, features = ["rt"] }

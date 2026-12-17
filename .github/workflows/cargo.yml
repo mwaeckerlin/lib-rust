@@ -1,0 +1,29 @@
+name: Cargo
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: cargo-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  cargo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Install Rust and WebAssembly target
+        run: rustup toolchain install stable --profile minimal --target wasm32-unknown-unknown
+      - name: Build and test
+        run: cargo +stable test --workspace --all-features --locked
+      - name: Build browser bridge
+        run: cargo +stable build --locked -p mrw-ui --features browser-bridge --target wasm32-unknown-unknown

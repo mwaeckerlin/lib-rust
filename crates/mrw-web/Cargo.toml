@@ -7,5 +7,17 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+oidc = ["dep:base64", "dep:jsonwebtoken", "dep:reqwest", "dep:serde", "dep:sha2"]
+
 [dependencies]
-live-server.workspace = true
+axum = { workspace = true, features = ["ws"] }
+base64 = { version = "0.22", optional = true }
+getrandom = "0.3"
+jsonwebtoken = { version = "9", optional = true }
+mrw-assets = { path = "../mrw-assets" }
+reqwest = { version = "0.12", optional = true, default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
+serde = { workspace = true, optional = true }
+serde_json.workspace = true
+sha2 = { version = "0.10", optional = true }
+tokio.workspace = true

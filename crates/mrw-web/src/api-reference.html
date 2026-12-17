@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="app-base" content="__BASE__">
+    <meta name="api-session" content="__SESSION__">
+    <title>API Reference</title>
+    <link rel="stylesheet" href="__BASE__/ui-kit.css">
+    <link rel="stylesheet" href="__BASE__/api-reference.css">
+  </head>
+  <body>
+    <main class="api-reference">
+      <h1>__TITLE__</h1>
+      <p>__INTRO__</p>
+      <a id="openapi" href="__BASE__/__SPEC__" download="openapi.json">Download OpenAPI</a>
+      <section id="operations"></section>
+      <h2>Execute Request</h2>
+      <form id="request">
+        <label>Method<select name="method"><option>GET</option><option>POST</option><option>DELETE</option></select></label>
+        <label>Path<input name="path" value="__PATH__" required></label>
+        <label>JSON body<textarea name="body">{}</textarea></label>
+        <button>Execute</button>
+      </form>
+      <pre id="result" role="status"></pre>
+      <a href="__BASE__/">__BACK__</a>
+    </main>
+    <script type="module" src="__BASE__/api-reference.js"></script>
+  </body>
+</html>
