@@ -9,3 +9,5 @@
     - Der eigene Bibliothekscode steht unter MIT.
 - 2026-12-17 **0.1.2**
     - Meldungen sind so breit wie ihr Inhalt. Lange Meldungen begrenzen die Zeilenlänge und brechen auf schmalen Bildschirmen um.
+- 2026-12-17 **0.1.3**
+    - Die Navigation bleibt beim Scrollen und beim Öffnen eines Abschnitts über einen Link im Fenster sichtbar.

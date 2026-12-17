@@ -57,7 +57,9 @@ mod tests {
         assert_eq!(read("system").unwrap().1, body.into_bytes());
         let ui_css = read("ui-kit.css").unwrap().1;
         assert_eq!(ui_css, mrw_assets::STYLE.as_bytes());
-        assert!(ui_css.ends_with(mrw_assets::MESSAGE_LAYOUT.as_bytes()));
+        let ui_css = String::from_utf8(ui_css).unwrap();
+        assert!(ui_css.contains(mrw_assets::APP_LAYOUT));
+        assert!(ui_css.ends_with(mrw_assets::MESSAGE_LAYOUT));
         assert!(read("missing.asset").is_none());
     }
 }

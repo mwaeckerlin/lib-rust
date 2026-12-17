@@ -1,0 +1,8 @@
+@media screen {
+  /* Fragment navigation can scroll the document as well as the content area. */
+  .app-layout {
+    position: fixed;
+    inset: 0;
+    block-size: auto;
+  }
+}

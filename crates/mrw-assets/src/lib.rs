@@ -4,11 +4,24 @@
 pub const STYLE: &str = concat!(
     include_str!("../ui-kit.css"), "\n",
     include_str!("../forms-and-reports.css"), "\n",
+    include_str!("../app-layout.css"), "\n",
     include_str!("../messages.css"),
 );
 
+/// Keeps the application frame in the viewport while its content scrolls.
+pub const APP_LAYOUT: &str = include_str!("../app-layout.css");
+
 /// Intrinsic width and wrapping for notices in an application's stylesheet.
 pub const MESSAGE_LAYOUT: &str = include_str!("../messages.css");
+
+/// Adds the shared layout rules when an application serves the UI stylesheet separately.
+pub fn add_layout(name: &str, data: &mut Vec<u8>) {
+    if name == "ui-kit.css" {
+        data.push(b'\n');
+        data.extend_from_slice(APP_LAYOUT.as_bytes());
+    }
+    add_message_layout(name, data);
+}
 
 /// Adds the shared message rules when an application serves the UI stylesheet separately.
 pub fn add_message_layout(name: &str, data: &mut Vec<u8>) {
