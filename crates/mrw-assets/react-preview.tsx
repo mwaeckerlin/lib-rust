@@ -9,6 +9,10 @@ export function MarkdownContent({ source }: { source: string }) {
   return <ReactMarkdown remarkPlugins={[remarkGfm]} skipHtml>{source}</ReactMarkdown>;
 }
 
+export function PreviewMetadata({ items }: { items: { label: string; value: ReactNode }[] }) {
+  return <>{items.map(({ label, value }) => <span key={label}>{label} {value}</span>)}</>;
+}
+
 interface PreviewContent { title: string; description?: string; details?: ReactNode; metadata?: ReactNode }
 
 export function createPreviews<T extends { id: string }>() {

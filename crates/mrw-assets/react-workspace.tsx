@@ -55,9 +55,9 @@ export function SessionEntry({ title, status, failure, retry, signOut }: {
 
 export const narrowWorkspace = () => matchMedia('(max-width:48rem)');
 
-export function Workspace({ navigation, sidebar, sidebarOpen, sidebarLabel, toggleSidebar, heading, messages, overlays, children }: {
+export function Workspace({ navigation, sidebar, sidebarOpen, sidebarLabel, sidebarStatus, toggleSidebar, heading, messages, overlays, children }: {
   navigation: ReactNode; sidebar: ReactNode; sidebarOpen: boolean; sidebarLabel: string;
-  toggleSidebar: (open: boolean) => void; heading: ReactNode; messages?: ReactNode; overlays?: ReactNode; children: ReactNode;
+  sidebarStatus?: string; toggleSidebar: (open: boolean) => void; heading: ReactNode; messages?: ReactNode; overlays?: ReactNode; children: ReactNode;
 }) {
   const collapse = useRef(toggleSidebar);
   collapse.current = toggleSidebar;
@@ -72,6 +72,7 @@ export function Workspace({ navigation, sidebar, sidebarOpen, sidebarLabel, togg
       <aside className="project-sidebar" aria-label={sidebarLabel} hidden={!sidebarOpen}>
         <div className="sidebar-heading"><WorkspaceButton label="Collapse sidebar" title="Collapse sidebar" icon={PanelLeftClose} onClick={() => toggleSidebar(false)}/></div>
         <div className="sidebar-content">{sidebar}</div>
+        {sidebarStatus && <footer className="sidebar-footer"><small>{sidebarStatus}</small></footer>}
       </aside>
       <main className="workspace">
         <header className="workspace-heading">{!sidebarOpen && <WorkspaceButton label="Expand sidebar" title="Expand sidebar" icon={PanelLeftOpen} onClick={() => toggleSidebar(true)}/>}
@@ -213,17 +214,19 @@ export function ContextActions({ label, title, x, y, dismiss, children }: {
   </div>;
 }
 
-export function WorkspaceDialog({ title, busy, error, recovery, submitLabel, onSubmit, onCancel, children }: {
+export function WorkspaceDialog({ title, headingId, description, busy, error, recovery, submitLabel, onSubmit, onCancel, children }: {
   title: string; busy: boolean; error: string; recovery?: { label: string; onClick: () => void };
-  submitLabel: string; onSubmit: () => void; onCancel: () => void; children?: ReactNode;
+  headingId?: string; description?: string; submitLabel: string; onSubmit: () => void; onCancel: () => void; children?: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useId();
+  const generatedHeading = useId();
+  const heading = headingId ?? generatedHeading;
   useEffect(() => { dialog.current?.showModal(); }, []);
   return <dialog ref={dialog} className="project-dialog" aria-labelledby={heading}
     onCancel={event => { if (busy) event.preventDefault(); else onCancel(); }}>
     <form aria-busy={busy} onSubmit={event => { event.preventDefault(); onSubmit(); }}>
       <h2 id={heading}>{title}</h2>
+      {description && <p>{description}</p>}
       {error && <p role="alert">{error}{recovery && <WorkspaceButton text={recovery.label} onClick={recovery.onClick} disabled={busy}/>}</p>}
       {children}
       <footer><button className="primary" disabled={busy}>{submitLabel}</button><WorkspaceButton text="Cancel" onClick={onCancel} disabled={busy}/></footer>

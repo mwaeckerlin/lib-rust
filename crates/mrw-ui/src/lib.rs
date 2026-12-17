@@ -6,6 +6,7 @@
 //! and dictionaries; README.md names what each part needs.
 
 pub mod actions;
+pub mod adjustments;
 pub mod board;
 mod board_move;
 #[cfg(feature = "browser-bridge")]
@@ -13,7 +14,11 @@ mod browser;
 pub mod chart_editor;
 mod chart_focus;
 pub mod charts;
+pub mod conflicts;
+pub mod control;
+pub mod download;
 pub mod editors;
+pub mod feedback;
 pub mod format;
 pub mod header;
 pub mod help;
@@ -29,6 +34,8 @@ pub mod pie_chart;
 pub mod popover;
 pub mod reading;
 pub mod startup;
+pub mod system;
+pub mod summary;
 pub mod text;
 pub mod view;
 
@@ -43,7 +50,7 @@ pub const DEVICE_KEYS: &[&str] = &[
     "overview.maximum", "overview.minimum", "range.day", "range.month", "range.title",
     "range.today", "range.week", "range.year", "row.edit", "row.edit_tip", "system.recorder", "system.recorder_interval",
     "system.recorder_never", "system.recorder_seconds", "system.recorder_state", "system.title",
-    "table.label", "table.value", "value.loading",
+    "system.recorder_inactive", "table.label", "table.value", "value.loading",
 ];
 
 /// Every key of the kit's texts; each application provides them in each of its languages.
@@ -152,6 +159,7 @@ mod tests {
     const SOURCES: &[(&str, &str)] = &[
         ("lib.rs", include_str!("lib.rs")),
         ("actions.rs", include_str!("actions.rs")),
+        ("adjustments.rs", include_str!("adjustments.rs")),
         ("board.rs", include_str!("board.rs")),
         ("board_move.rs", include_str!("board_move.rs")),
         ("chart_editor.rs", include_str!("chart_editor.rs")),
@@ -161,7 +169,11 @@ mod tests {
         ("pages.rs", include_str!("pages.rs")),
         ("charts.rs", include_str!("charts.rs")),
         ("charts/scatter.rs", include_str!("charts/scatter.rs")),
+        ("conflicts.rs", include_str!("conflicts.rs")),
+        ("control.rs", include_str!("control.rs")),
+        ("download.rs", include_str!("download.rs")),
         ("editors.rs", include_str!("editors.rs")),
+        ("feedback.rs", include_str!("feedback.rs")),
         ("format.rs", include_str!("format.rs")),
         ("header.rs", include_str!("header.rs")),
         ("help.rs", include_str!("help.rs")),
@@ -171,6 +183,8 @@ mod tests {
         ("pie_chart.rs", include_str!("pie_chart.rs")),
         ("popover.rs", include_str!("popover.rs")),
         ("reading.rs", include_str!("reading.rs")),
+        ("summary.rs", include_str!("summary.rs")),
+        ("system.rs", include_str!("system.rs")),
         ("text.rs", include_str!("text.rs")),
         ("view.rs", include_str!("view.rs")),
     ];

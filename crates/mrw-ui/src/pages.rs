@@ -47,6 +47,16 @@ pub fn RecorderDetails(
     times: Vec<(&'static str, &'static str, Option<f64>)>,
     #[prop(optional)] login: Option<String>,
 ) -> impl IntoView {
+    recorder_details(state, summary, interval_seconds, times, login)
+}
+
+fn recorder_details(
+    state: &'static str,
+    summary: String,
+    interval_seconds: f64,
+    times: Vec<(&'static str, &'static str, Option<f64>)>,
+    login: Option<String>,
+) -> impl IntoView {
     let times = times.into_iter().map(|(name, field, at)| view! {
         <dt>{t(name)}</dt>
         <dd data-field=field>{at.map(|time| crate::format::date_time(time).replace('\u{a0}', " "))
@@ -59,6 +69,44 @@ pub fn RecorderDetails(
             <dd>{tf("system.recorder_seconds", &[("seconds", crate::format::number(interval_seconds, 0))])}</dd>
             {times}
         </dl>
+    }
+}
+
+#[derive(Clone)]
+pub enum RecorderReading {
+    Inactive,
+    Active {
+        state: &'static str,
+        summary: String,
+        interval_seconds: f64,
+        times: Vec<(&'static str, &'static str, Option<f64>)>,
+        login: Option<String>,
+    },
+}
+
+#[component]
+pub fn RecorderPanel<E>(
+    reading: Signal<Option<Result<RecorderReading, E>>>,
+    show_error: Callback<E, AnyView>,
+    #[prop(optional)] extra: ViewFn,
+) -> impl IntoView
+where
+    E: Clone + Send + Sync + 'static,
+{
+    view! {
+        <SystemRecorder>
+            {move || match reading.get() {
+                None => view! { <LoadingMessage text=Signal::derive(|| t("value.loading")) /> }.into_any(),
+                Some(Err(error)) => show_error.run(error),
+                Some(Ok(RecorderReading::Inactive)) => {
+                    view! { <p class="message info" data-recorder="inactive">{t("system.recorder_inactive")}</p> }.into_any()
+                }
+                Some(Ok(RecorderReading::Active { state, summary, interval_seconds, times, login })) => {
+                    recorder_details(state, summary, interval_seconds, times, login).into_any()
+                }
+            }}
+            {extra.run()}
+        </SystemRecorder>
     }
 }
 
@@ -166,20 +214,46 @@ pub enum ListKind {
 }
 
 #[component]
-pub fn ScrollTable(kind: ListKind, columns: Vec<(&'static str, &'static str)>, children: Children) -> impl IntoView {
-    let changes = kind == ListKind::Changes;
-    let class = if changes { "changes" } else { "problems" };
-    let colgroup = columns.iter().map(|&(class, _)| view! { <col class=class /> }).collect_view();
+pub fn ScrollTable(
+    kind: ListKind,
+    columns: Vec<(&'static str, &'static str)>,
+    children: Children,
+) -> impl IntoView {
+    list_table(Some(kind), columns, None, children)
+}
+
+#[component]
+pub fn ValueTable(columns: Vec<&'static str>, hidden: Signal<bool>, children: Children) -> impl IntoView {
+    list_table(None, columns.into_iter().map(|label| ("", label)).collect(), Some(hidden), children)
+}
+
+fn list_table(
+    kind: Option<ListKind>,
+    columns: Vec<(&'static str, &'static str)>,
+    hidden: Option<Signal<bool>>,
+    children: Children,
+) -> impl IntoView {
+    let class = match kind {
+        Some(ListKind::Changes) => "changes",
+        Some(ListKind::Problems) => "problems",
+        None => "points",
+    };
+    let colgroup = kind.is_some().then(|| columns.iter().map(|&(class, _)| view! { <col class=class /> }).collect_view());
     let headings = columns.into_iter().map(|(_, label)| view! { <th scope="col">{move || t(label)}</th> }).collect_view();
     view! {
-        <div class="scroll">
-            <table class=class data-changes=changes.then_some("active") data-errors=(!changes).then_some("active")>
-                <colgroup>{colgroup}</colgroup>
+        <ScrollArea hidden=hidden>
+            <table class=class data-changes=(kind == Some(ListKind::Changes)).then_some("active") data-errors=(kind == Some(ListKind::Problems)).then_some("active")>
+                {colgroup.map(|columns| view! { <colgroup>{columns}</colgroup> })}
                 <thead><tr>{headings}</tr></thead>
                 <tbody>{children()}</tbody>
             </table>
-        </div>
+        </ScrollArea>
     }
+}
+
+#[component]
+pub(crate) fn ScrollArea(#[prop(optional_no_strip)] hidden: Option<Signal<bool>>, children: Children) -> impl IntoView {
+    view! { <div class="scroll" hidden=move || hidden.is_some_and(|hide| hide.get())>{children()}</div> }
 }
 
 #[component]

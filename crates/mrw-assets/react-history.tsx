@@ -39,6 +39,7 @@ export function RevisionHistory<T extends Revision>({ label, feed, revision, pag
   const [more, setMore] = useState(false);
   const [failure, setFailure] = useState('');
   const current = useRef(items);
+  const loadingOlder = useRef(false);
   current.current = items;
 
   useEffect(() => {
@@ -57,11 +58,16 @@ export function RevisionHistory<T extends Revision>({ label, feed, revision, pag
   }, [feed, revision]);
 
   async function moreItems() {
+    const cursor = items.at(-1)?.sequence;
+    if (cursor === undefined || loadingOlder.current) return;
+    loadingOlder.current = true;
     try {
-      const result = await load(items.at(-1)?.sequence);
+      const result = await load(cursor);
+      if (current.current.at(-1)?.sequence !== cursor) return;
       setItems(previous => [...previous, ...result]);
       setMore(result.length === pageSize);
     } catch (reason) { setFailure(String(reason)); }
+    finally { loadingOlder.current = false; }
   }
 
   function select(entry: T | null) { setChosen(entry); setFields([]); }
@@ -96,5 +102,36 @@ export function RevisionHistory<T extends Revision>({ label, feed, revision, pag
         <button type="button" onClick={() => setFields(restoreFields)}>{restoreLabel}</button>
       </>}
     </section>}
+  </section>;
+}
+export function RevisionSource({ actor, revision, actorLabel, revisionLabel }: {
+  actor: string; revision?: ReactNode; actorLabel: string; revisionLabel: string;
+}) {
+  return <p>{actorLabel} {actor}. {revisionLabel} {revision}</p>;
+}
+
+export function JsonSnapshot({ value, summary }: { value: unknown; summary?: string }) {
+  const content = <pre>{JSON.stringify(value, null, 2)}</pre>;
+  return summary === undefined ? content : <details><summary>{summary}</summary>{content}</details>;
+}
+
+type RevisionGroup = {
+  id: string;
+  title: string;
+  items: { id: string; reference: string; title: string; changes: Parameters<typeof PropertyChanges>[0]['changes'] }[];
+};
+
+export function RevisionGroups({ label, caption, groups, children }: {
+  label: string; caption: string; groups: RevisionGroup[]; children?: ReactNode;
+}) {
+  return <section className="import-changes" aria-label={label}>
+    <p>{caption}</p>
+    {groups.map(group => <section key={group.id}><h4>{group.title}</h4>
+      {group.items.map(item => <details key={item.id}>
+        <summary><code>{item.reference}</code> {item.title}</summary>
+        <PropertyChanges changes={item.changes}/>
+      </details>)}
+    </section>)}
+    {children}
   </section>;
 }

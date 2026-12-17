@@ -7,6 +7,117 @@ use crate::text::t;
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 
+pub fn text_control(id: String, value: String, editable: bool, set: impl Fn(String) + 'static) -> AnyView {
+    view! { <input id=id type="text" prop:value=value disabled=!editable on:input=move |ev| set(event_target_value(&ev)) /> }.into_any()
+}
+
+pub fn decimal_control(
+    id: String,
+    value: String,
+    editable: bool,
+    placeholder: Option<String>,
+    set: impl Fn(String) + 'static,
+) -> AnyView {
+    view! {
+        <input id=id type="text" class="amount" inputmode="decimal" autocomplete="off"
+            placeholder=placeholder prop:value=value disabled=!editable on:input=move |ev| set(event_target_value(&ev)) />
+    }.into_any()
+}
+
+pub fn date_control(id: String, value: String, editable: bool, set: impl Fn(String) + 'static) -> AnyView {
+    view! { <input id=id type="date" prop:value=value disabled=!editable on:change=move |ev| set(event_target_value(&ev)) /> }.into_any()
+}
+
+/// Accepts 24:00 as the end of a day as well as the regular times of day.
+pub fn time_control(id: String, value: String, editable: bool, set: impl Fn(String) + 'static) -> AnyView {
+    view! {
+        <input id=id type="text" class="time" inputmode="numeric" autocomplete="off"
+            placeholder="07:00" prop:value=value disabled=!editable on:input=move |ev| set(event_target_value(&ev).trim().to_owned()) />
+    }.into_any()
+}
+
+pub fn check_control(id: String, value: bool, editable: bool, set: impl Fn(bool) + 'static) -> AnyView {
+    view! { <input id=id type="checkbox" prop:checked=value disabled=!editable on:change=move |ev| set(event_target_checked(&ev)) /> }.into_any()
+}
+
+pub fn select_control(
+    id: String,
+    value: String,
+    options: Vec<(String, String)>,
+    editable: bool,
+    set: impl Fn(String) + 'static,
+) -> AnyView {
+    view! {
+        <select id=id disabled=!editable on:change=move |ev| set(event_target_value(&ev))>
+            {options.into_iter().map(|(key, label)| {
+                let selected = key == value;
+                view! { <option value=key selected=selected>{label}</option> }
+            }).collect_view()}
+        </select>
+    }.into_any()
+}
+
+#[derive(Clone, Copy)]
+pub enum FieldGroupKind {
+    Inline,
+    Panel,
+    Schedule,
+    Options,
+}
+
+#[component]
+pub fn FieldGroup(
+    kind: FieldGroupKind,
+    legend: Signal<String>,
+    contents: AnyView,
+    #[prop(optional)] disabled: Signal<bool>,
+) -> impl IntoView {
+    let class = match kind {
+        FieldGroupKind::Inline => "inline-form",
+        FieldGroupKind::Panel => "form-panel",
+        FieldGroupKind::Schedule => "schedule-panel",
+        FieldGroupKind::Options => "option-group",
+    };
+    view! {
+        <fieldset class=class disabled=move || disabled.get()>
+            <legend>{move || legend.get()}</legend>
+            {contents}
+        </fieldset>
+    }
+}
+
+pub fn form_panel(legend: String, contents: impl IntoView) -> AnyView {
+    view! { <FieldGroup kind=FieldGroupKind::Panel legend=Signal::stored(legend) contents=contents.into_any() /> }.into_any()
+}
+
+/// An inline number field reports both the draft text and the number accepted by the browser.
+#[component]
+pub fn InlineNumberField(
+    label: Signal<String>,
+    unit: &'static str,
+    value: Signal<String>,
+    step: &'static str,
+    min: Option<f64>,
+    max: Option<f64>,
+    on_input: Callback<(String, Option<f64>)>,
+    #[prop(optional)] required: bool,
+    #[prop(optional)] invalid: Signal<bool>,
+) -> impl IntoView {
+    view! {
+        <label class="field">
+            <span>{move || label.get()} " (" {unit} ")"</span>
+            <input type="number" min=min max=max step=step required=required prop:value=move || value.get()
+                aria-invalid=move || invalid.get().then_some("true")
+                on:input=move |event| {
+                    let input = event_target::<web_sys::HtmlInputElement>(&event);
+                    let text = input.value();
+                    let value = text.parse::<f64>().ok().filter(|_| input.check_validity());
+                    on_input.run((text, value));
+                }/>
+        </label>
+    }
+}
+
 /// Puts the value, its actions and the open editor in the same table cell.
 #[component]
 pub fn ValueCell(value: ViewFn, #[prop(optional)] actions: ViewFn, #[prop(optional)] editor: ViewFn) -> impl IntoView {

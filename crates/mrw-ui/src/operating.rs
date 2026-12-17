@@ -80,6 +80,62 @@ fn shown(value: &str) -> String {
 pub type FieldHelp = Callback<(String, Signal<String>, HelpCaption), AnyView>;
 
 #[component]
+pub fn OperatingFields<E>(
+    answer: OperatingAnswer,
+    groups: &'static [(&'static str, &'static [&'static str])],
+    applied: Callback<String, Option<OperatingField>>,
+    drafts: RwSignal<Drafts>,
+    errors: RwSignal<BTreeMap<String, E>>,
+    help: FieldHelp,
+    show_error: Callback<E, AnyView>,
+) -> impl IntoView
+where
+    E: Clone + Send + Sync + 'static,
+{
+    let note = match (&answer.reason, answer.may_configure) {
+        (Some(reason), _) => Some(view! {
+            <p class="message info" data-operating="off" data-reason=reason.clone()>{t(&format!("operating.off_{reason}"))}</p>
+        }.into_any()),
+        (None, false) => Some(view! {
+            <p class="message info" data-operating="read_only" data-reason="forbidden">{t("operating.forbidden")}</p>
+        }.into_any()),
+        (None, true) => None,
+    };
+    let editable = answer.may_configure;
+    let fields = answer.enabled.then(|| {
+        let mut remaining = answer.fields;
+        let mut sections: Vec<(&str, Vec<OperatingField>)> = groups.iter().map(|(key, names)| {
+            let members = names.iter().filter_map(|name| {
+                remaining.iter().position(|field| field.name == *name).map(|index| remaining.remove(index))
+            }).collect();
+            (*key, members)
+        }).collect();
+        sections.push(("operating.group_other", remaining));
+        sections.into_iter().filter(|(_, members)| !members.is_empty()).map(|(key, members)| {
+            let heading = format!("operating-{}", key.trim_start_matches("operating."));
+            let rows = members.into_iter().map(|field| {
+                let name = StoredValue::new(field.name.clone());
+                let applied = Signal::derive(move || applied.run(name.get_value()).unwrap_or_else(|| field.clone()));
+                let invalid = Signal::derive(move || errors.with(|errors| errors.contains_key(&name.get_value())));
+                let error = ViewFn::from(move || move || errors.with(|errors| errors.get(&name.get_value()).cloned())
+                    .map(|error| show_error.run(error)));
+                view! { <OperatingFieldRow name=name.get_value() applied=applied editable=editable drafts=drafts invalid=invalid help=help error=error /> }
+            }).collect_view();
+            view! {
+                <section class="operating-group" aria-labelledby=heading.clone()>
+                    <h2 id=heading>{t(key)}</h2>
+                    <div class="operating-fields">{rows}</div>
+                </section>
+            }
+        }).collect_view()
+    });
+    view! {
+        {note}
+        <div class="operating" data-operating=if answer.enabled { "on" } else { "off" }>{fields}</div>
+    }
+}
+
+#[component]
 pub fn OperatingFieldRow(
     name: String,
     applied: Signal<OperatingField>,
@@ -144,6 +200,30 @@ pub fn OperatingFieldRow(
                     prop:value=move || draft().text on:input=move |ev| edit(event_target_value(&ev)) />
             </FormRow>
         </div>
+    }
+}
+
+#[component]
+pub fn SettingsFrame(children: Children) -> impl IntoView {
+    view! {
+        <section class="operating-page">
+            <h1>{move || t("operating.title")}</h1>
+            {children()}
+        </section>
+    }
+}
+
+#[component]
+pub fn SettingsDraft(
+    #[prop(optional)] disabled: Signal<bool>,
+    #[prop(into)] service: ViewFn,
+    #[prop(optional, into)] additional: ViewFn,
+) -> impl IntoView {
+    view! {
+        <fieldset class="settings-draft" disabled=move || disabled.get()>
+            <div class="service-settings">{service.run()}</div>
+            {additional.run()}
+        </fieldset>
     }
 }
 

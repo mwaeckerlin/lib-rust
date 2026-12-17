@@ -91,6 +91,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--canvas);
 .sidebar-heading h1 { display:flex; align-items:center; gap:var(--short); font-size:var(--font-body); }
 .sidebar-heading h1 img { inline-size:var(--control-size); block-size:var(--control-size); object-fit:contain; flex:none; }
 .sidebar-content { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--short); align-content:start; min-inline-size:0; flex:none; }
+.sidebar-footer { border-block-start:var(--border) solid var(--line); padding-block-start:var(--short); margin-block-start:auto; flex:none; color:var(--quiet); font-size:var(--font-small); }
 .project-sidebar button { display:flex; align-items:center; gap:var(--short); min-inline-size:0; min-block-size:var(--control-size); padding:var(--inset) var(--short); text-align:start; white-space:normal; overflow-wrap:anywhere; }
 .project-sidebar svg,.workspace-heading>button svg { inline-size:var(--font-body); block-size:var(--font-body); flex:none; }
 .sidebar-heading>button { border:0; background:var(--clear); }
@@ -342,7 +343,7 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 .sprint-planning li span { color: var(--quiet); font-size: var(--font-small); }
 .sprint-planning footer { display: flex; gap: var(--short); }
 .sprint-planning form { position:relative; }
-.sprint-planning form>.notice { position:absolute; inset-block-start:var(--control-size); inset-inline-end:0; z-index:2; box-shadow:var(--elevation-panel); }
+.sprint-planning form>.notice { position:absolute; inset-block-start:var(--control-size); inset-inline-end:0; z-index:2; max-inline-size:100%; box-shadow:var(--elevation-panel); }
 .export { position: relative; }
 .export [role=menu] { position: absolute; inset-inline-end: 0; inset-block-start: 100%; display: grid; background: var(--surface); padding: var(--short); border: var(--border) solid var(--line); border-radius: var(--radius); z-index: 2; }
 .context-menu { position: fixed; left: var(--menu-x,0); top: var(--menu-y,0); z-index: 4; display: grid; gap: var(--inset); background: var(--surface); border: var(--border) solid var(--line); border-radius: var(--radius); padding: var(--short); inline-size: var(--sidebar-width); max-block-size: calc(var(--viewport-block) * .9); overflow: auto; }

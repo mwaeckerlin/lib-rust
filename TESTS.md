@@ -2,7 +2,7 @@
 
 | Funktion | Prüfung |
 | --- | --- |
-| F1 | Die übernommenen Komponententests prüfen unter anderem Ansichtsprofile, Diagramme und Design-Tokens. Ein Profil behält Anwendungspräferenzen bei einem Dashboard-Reset. |
+| F1 | Die Komponententests prüfen unter anderem Ansichtsprofile, Diagramme und Design-Tokens. Ein Profil behält Anwendungspräferenzen bei einem Dashboard-Reset. In den Anwendungen prüfen Browsertests die Felder und Dialoge für Einstellungen, Steuerung und Revisionen. |
 | F2 | Die Startseite und die CSS-Auslieferung werden unter einem Basis-Pfad geprüft. Die ausgelieferte CSS-Datei enthält die gemeinsamen Regeln für die Navigation und Meldungen. Weitere Tests prüfen den WebSocket-Code. |
 | F3 | Der GitHub-Actions-Job `cargo` baut mit dem eingecheckten `Cargo.lock`, führt die Tests einschliesslich Rustdoc aus und kompiliert `mrw-ui` für `wasm32-unknown-unknown`. |
 | F4 | Der UTC-Kalender prüft die bisher von ToDo unterstützten Datums- und Zeitformate. |

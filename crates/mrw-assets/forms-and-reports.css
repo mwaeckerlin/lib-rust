@@ -206,7 +206,7 @@ details.model summary { cursor: pointer; }
 .detail-table caption { text-align: start; color: var(--text-quiet); }
 .detail-table th, .detail-table td { text-align: start; vertical-align: top; }
 .report-amount .note { display: block; white-space: normal; overflow-wrap: anywhere; }
-table.responsive-summary { table-layout: fixed; }
+table.responsive-summary { --size-summary-value: 1.125rem; table-layout: fixed; }
 table.responsive-summary :is(thead, tbody, tfoot) th:first-child { width: 24%; }
 table.responsive-summary caption { caption-side: top; text-align: start; color: var(--text-quiet); font-size: var(--size-small); padding-bottom: var(--close); }
 .form-panel { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--close) var(--short); width: 100%; box-sizing: border-box; margin-block-start: var(--short); padding: var(--short); background: var(--surface); border-inline-start: 0.2rem solid var(--accent); color: var(--text); }
@@ -232,7 +232,7 @@ table.responsive-summary [data-state="missing"] { color: var(--text-quiet); font
     table.responsive-summary tr > td[data-priority="first"] { order: -2; }
     table.responsive-summary tr > td[data-priority="second"] { order: -1; }
     table.responsive-summary td[data-label]::before { content: attr(data-label); color: var(--text-quiet); font-size: var(--size-small); }
-    table.responsive-summary td[data-priority] > .report-amount { font-size: var(--size-heading); font-weight: 600; }
+    table.responsive-summary td[data-priority] > .report-amount { font-size: var(--size-summary-value); font-weight: 600; }
     table.responsive-summary .report-amount { overflow-wrap: break-word; hyphens: none; }
   }
 }

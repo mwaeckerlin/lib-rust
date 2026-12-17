@@ -65,7 +65,7 @@ export function EditorField({ field, disabled }: { field: Field; disabled: boole
   } else if (field.kind === 'textarea') {
     control = <textarea name={field.name} rows={field.rows} value={field.value} required={field.required} onChange={event => field.change(event.target.value)}/>;
   } else {
-    control = <input type={field.kind} name={field.name} value={field.value} required={field.required} maxLength={field.maxLength} pattern={field.pattern} onChange={event => field.change(event.target.value)}/>;
+    control = <input type={field.kind} name={field.name} value={field.value} required={field.required} disabled={disabled} maxLength={field.maxLength} pattern={field.pattern} onChange={event => field.change(event.target.value)}/>;
   }
   return <label data-field={field.label}>{field.label}{control}</label>;
 }

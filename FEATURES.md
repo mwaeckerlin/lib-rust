@@ -3,6 +3,7 @@
 - **F1 Gemeinsame Browser-Oberfläche.** `mrw-ui` stellt die Komponenten und Übersetzungsschlüssel bereit. `mrw-assets` enthält Design-Tokens und die Styles für Komponenten, Formulare und Berichte.
 - Kurze Status- und Fehlermeldungen passen ihre Breite dem Inhalt an. Längere Texte brechen bei begrenzter Zeilenlänge um.
 - Die Navigation bleibt sichtbar, während der Inhalt scrollt. Links zu Abschnitten scrollen zum Ziel im Inhaltsbereich.
+- Anwendungen liefern Daten, Beschriftungen und Aktionen für Einstellungen, Systemdaten, Messwerte, Berichte, Downloads und Revisionen. Die Bibliothek rendert die Felder, Gruppen, Tabellen, Dialoge und Statusanzeigen.
 - **F2 Gemeinsamer Server-Code.** `mrw-web` stellt Startseite, Startskript, Stylesheet und WebSocket-Funktionen bereit.
 - **F3 Cargo-Pipeline.** GitHub Actions baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für WebAssembly.
 - **F4 Kalender.** `mrw-time` bietet Kalenderfunktionen für UTC und Europa/Zurich.

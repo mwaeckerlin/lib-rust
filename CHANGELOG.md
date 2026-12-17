@@ -11,3 +11,7 @@
     - Meldungen sind so breit wie ihr Inhalt. Lange Meldungen begrenzen die Zeilenlänge und brechen auf schmalen Bildschirmen um.
 - 2026-12-17 **0.1.3**
     - Die Navigation bleibt beim Scrollen und beim Öffnen eines Abschnitts über einen Link im Fenster sichtbar.
+- 2026-12-17 **0.1.4**
+    - Browser-Komponenten für Betriebseinstellungen, Systemdaten, Steuerung, Berichte und Downloads nutzen gemeinsame Felder, Tabellen, Hilfe und Rückmeldungen.
+    - React-Ansichten für Projekte, Revisionen und Aufgaben verwenden die gemeinsamen Dialoge, Eingabefelder und Statusangaben.
+    - Der Revisionsverlauf fordert eine ältere Seite pro Seitenende einmal gleichzeitig an und übernimmt die Antwort nur für das aktuelle Seitenende.
