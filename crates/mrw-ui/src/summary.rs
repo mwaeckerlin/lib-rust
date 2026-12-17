@@ -15,7 +15,7 @@ pub fn SummaryTable(
     let class = if table_class.is_empty() { "responsive-summary".to_owned() } else { format!("{table_class} responsive-summary") };
     view! {
         <ScrollArea>
-            <table class=class aria-labelledby=labelled_by {..table_attributes}>
+            <table class=class aria-labelledby={labelled_by} {..table_attributes}>
                 <thead><tr>
                     <th scope="col">{leading_column}</th>
                     {headings.into_iter().map(|heading| view! {

@@ -116,8 +116,9 @@ pub fn RegisterTable(
                 view! {
                     <tbody data-table=key>
                         <tr><th scope="rowgroup" colspan="2">{heading}</th></tr>
-                        {move || values.get().into_iter().map(|(address, value)| view! {
-                            <tr data-register=address.clone()><td>{address}</td><td class="value">{value}</td></tr>
+                        {move || values.get().into_iter().map(|(address, value)| {
+                            let register = address.clone();
+                            view! { <tr data-register=register><td>{address}</td><td class="value">{value}</td></tr> }
                         }).collect_view()}
                     </tbody>
                 }
@@ -169,7 +170,7 @@ pub struct InventoryUnit {
     pub status: AnyView,
 }
 
-fn inventory_table(enabled: bool, columns: [String; 4], rows: Vec<InventoryUnit>) -> impl IntoView {
+fn inventory_table(enabled: bool, columns: [String; 4], rows: Vec<InventoryUnit>) -> Option<impl IntoView> {
     let [unit, address_label, label_heading, state] = columns;
     let has_rows = !rows.is_empty();
     let body = rows.into_iter().map(|row| {

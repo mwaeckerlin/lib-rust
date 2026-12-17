@@ -113,6 +113,7 @@ where
         sections.push(("operating.group_other", remaining));
         sections.into_iter().filter(|(_, members)| !members.is_empty()).map(|(key, members)| {
             let heading = format!("operating-{}", key.trim_start_matches("operating."));
+            let labelled_by = heading.clone();
             let rows = members.into_iter().map(|field| {
                 let name = StoredValue::new(field.name.clone());
                 let applied = Signal::derive(move || applied.run(name.get_value()).unwrap_or_else(|| field.clone()));
@@ -122,7 +123,7 @@ where
                 view! { <OperatingFieldRow name=name.get_value() applied=applied editable=editable drafts=drafts invalid=invalid help=help error=error /> }
             }).collect_view();
             view! {
-                <section class="operating-group" aria-labelledby=heading.clone()>
+                <section class="operating-group" aria-labelledby=labelled_by>
                     <h2 id=heading>{t(key)}</h2>
                     <div class="operating-fields">{rows}</div>
                 </section>

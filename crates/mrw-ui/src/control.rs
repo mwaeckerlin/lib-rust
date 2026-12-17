@@ -19,8 +19,9 @@ pub fn SourceSection(
     children: Children,
 ) -> impl IntoView {
     let heading = format!("source-{id}");
+    let labelled_by = heading.clone();
     view! {
-        <section class="source" data-source=id aria-labelledby=heading.clone()>
+        <section class="source" data-source=id aria-labelledby=labelled_by>
             <h2 id=heading>{move || title.get()}</h2>
             {move || status.get().map(|(state, text)| view! {
                 <p class=format!("message {state}") data-source-state=state hidden=state == "success">{text}</p>
