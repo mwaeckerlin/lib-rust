@@ -1,24 +1,24 @@
 # lib-rust
 
-Rust-Workspace für gemeinsame Komponenten, Styles und Bedienregeln von SmartGuard, VistaPool und ToDo. `mrw-ui` enthält die Browser-Komponenten, `mrw-assets` das CSS und die React-Bindings, `mrw-web` die Startseite, WebSockets, Sitzungen, OpenID Connect und den gemeinsamen SQL-Speicher, `mrw-time` die Kalenderfunktionen und `mrw-tree` die Baumdiagramme.
+Shared crates for all Rust projects in the `mwaeckerlin` GitHub namespace. `mrw-ui` provides browser components, `mrw-assets` provides CSS and React bindings, and `mrw-web` provides the startup page, WebSockets, sessions, OpenID Connect and shared SQL storage. `mrw-time` provides calendar functions and `mrw-tree` renders tree diagrams.
 
-Die [Architektur](ARCHITECTURE.md) beschreibt die Aufteilung und die Reihenfolge der Extraktion. [Funktionen](FEATURES.md) und [Tests](TESTS.md) dokumentieren den aktuellen Stand.
+The [architecture](ARCHITECTURE.md) describes the crates and how the applications integrate them. [Features](FEATURES.md) and [tests](TESTS.md) describe the available functionality and its coverage.
 
-## Einbinden
+## Installation
 
-Cargo schreibt die Abhängigkeit ins Manifest der Anwendung und hält die aufgelöste Revision in deren `Cargo.lock` fest.
+Cargo adds the dependency to the application manifest and records the resolved revision in its `Cargo.lock`.
 
 ```sh
-cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.8
-cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.8
+cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.9
+cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.9
 cargo build --locked -p frontend --target wasm32-unknown-unknown
 ```
 
-Die Befehle verwenden die Paketnamen einer Leptos-App mit Axum-Server. `mrw_web::startup::asset` liefert das gemeinsame CSS unter `ui-kit.css`. `mrw_ui::STYLE` enthält denselben Inhalt.
+The commands use the package names of a Leptos application with an Axum server. `mrw_web::startup::asset` serves the shared CSS as `ui-kit.css`. `mrw_ui::STYLE` contains the same stylesheet.
 
-`mrw-web` bietet die Cargo-Features `oidc` für OpenID Connect, `recording` für den SQL-Speicher und `markdown` für CommonMark-Hilfsfunktionen. Die Startseite, WebSockets und Sitzungen sind ohne diese Features verfügbar.
+`mrw-web` offers the Cargo features `oidc` for OpenID Connect, `recording` for SQL storage and `markdown` for CommonMark helpers. The startup page, WebSockets and sessions are available without optional features.
 
-## Bauen und testen
+## Build and tests
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -27,4 +27,4 @@ cargo test --workspace --all-features --locked
 cargo build --locked -p mrw-ui --features browser-bridge --target wasm32-unknown-unknown
 ```
 
-GitHub Actions baut und testet den Workspace bei Pushes auf `master` und bei Pull Requests. Der Workflow installiert Rust auf dem Ubuntu-Runner und baut die Browseranbindung für WebAssembly. Cargo bezieht die Crates über den Git-Tag.
+GitHub Actions builds and tests the workspace on pushes to `master` and on pull requests. The workflow installs Rust on an Ubuntu runner and builds the browser bindings for WebAssembly. Cargo resolves the crates from the Git tag selected by each application.

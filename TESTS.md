@@ -1,12 +1,13 @@
 # Tests
 
-| Funktion | Prüfung |
+| Feature | Coverage |
 | --- | --- |
-| F1 | Die Komponententests prüfen unter anderem Ansichtsprofile, Diagramme und Design-Tokens. Ein Profil behält Anwendungspräferenzen bei einem Dashboard-Reset. In den Anwendungen prüfen Browsertests die Felder und Dialoge für Einstellungen, Steuerung und Revisionen. |
-| F2 | Die Startseite und die CSS-Auslieferung werden unter einem Basis-Pfad geprüft. Die ausgelieferte CSS-Datei enthält die gemeinsamen Regeln für die Navigation und Meldungen. Weitere Tests prüfen den WebSocket-Code. |
-| F2 | `an_http_error_keeps_its_status_and_structured_details` prüft Status und JSON-Antwort. `reducing_by_runs_retains_the_observed_gap` und `an_elapsed_hold_can_be_marked_between_observations` prüfen die Reduktion von Messwerten und die Markierung von Unterbrüchen. |
-| F3 | Der GitHub-Actions-Job `cargo` baut mit dem eingecheckten `Cargo.lock`, führt die Tests einschliesslich Rustdoc aus, prüft `mrw-web` ohne optionale Features und kompiliert `mrw-ui` für `wasm32-unknown-unknown`. |
-| F4 | Der UTC-Kalender prüft die bisher von ToDo unterstützten Datums- und Zeitformate. |
-| F5 | Die übernommenen Renderer-Tests prüfen Formatierung und Mathematik. Die ToDo-Integration vergleicht vollständige SVG- und HTML-Ausgaben mit ihren gespeicherten Referenzen. |
+| F1 | Component tests cover view profiles, charts and design tokens. A dashboard reset preserves application preferences in the profile. The application browser suites exercise fields and dialogs for settings, device controls and revisions. |
+| F1 | `the_browser_header_translates_the_account_controls` covers the four language names and sign-out labels. ToDo browser tests switch languages through the shared header and verify that the language survives reload. |
+| F2 | Tests check the startup page and CSS delivery under a base path. The served stylesheet contains the shared rules for navigation and messages. Further tests cover WebSockets. |
+| F2 | `an_http_error_keeps_its_status_and_structured_details` checks the status and JSON response. `reducing_by_runs_retains_the_observed_gap` and `an_elapsed_hold_can_be_marked_between_observations` check how the recorder reduces measurements and marks gaps. |
+| F3 | The GitHub Actions `cargo` job uses the checked-in `Cargo.lock`, runs tests including Rustdoc, checks `mrw-web` without optional features and builds `mrw-ui` for `wasm32-unknown-unknown`. |
+| F4 | UTC calendar tests cover the date and time formats supported by ToDo. |
+| F5 | Renderer tests cover formatting and geometry. ToDo integration tests compare complete SVG and HTML exports with reference files. |
 
-Die lokalen Cargo-Befehle stehen in der [README](README.md#bauen-und-testen).
+The [README](README.md#build-and-tests) lists the local Cargo commands.

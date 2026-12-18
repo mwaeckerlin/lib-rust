@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { ArrowUp, ArrowDown, Plus, Trash2 } from 'lucide-react';
 import { EditorField, type Field } from './shared-editor';
@@ -13,6 +14,7 @@ export function SettingsPanel<T extends Versioned>({ currentVersion, editable, d
   onSaved: (value: T) => void;
   form: (value: T, update: (partial: Partial<T>) => void, busy: boolean) => ReactNode;
 }) {
+  const t = useText();
   const [draft, setDraft] = useState<T | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -37,15 +39,15 @@ export function SettingsPanel<T extends Versioned>({ currentVersion, editable, d
   }
 
   const stale = draft && currentVersion !== draft.version;
-  return <section className="settings" aria-label="Settings"><h2>Settings</h2>
+  return <section className="settings" aria-label={t("Settings")}><h2>{t("Settings")}</h2>
     {draft && <p>{description}</p>}
-    {error && <p role="alert">{error}</p>}
-    {!draft && !error && <p role="status">Loading settings…</p>}
-    {saved && <p role="status">Settings saved</p>}
-    {stale && <aside className="notice"><p>Settings changed elsewhere. Your changes are retained.</p><button type="button" onClick={() => void reload()}>Reload current settings</button></aside>}
+    {error && <p role="alert">{t(error)}</p>}
+    {!draft && !error && <p role="status">{t("Loading settings…")}</p>}
+    {saved && <p role="status">{t("Settings saved")}</p>}
+    {stale && <aside className="notice"><p>{t("Settings changed elsewhere. Your changes are retained.")}</p><button type="button" onClick={() => void reload()}>{t("Reload current settings")}</button></aside>}
     {draft && <form aria-busy={busy} onSubmit={event => { event.preventDefault(); void submit(draft); }}>
       {form(draft, update, busy)}
-      <footer><button className="primary" disabled={!editable || busy || Boolean(stale)}>Save settings</button></footer>
+      <footer><button className="primary" disabled={!editable || busy || Boolean(stale)}>{t("Save settings")}</button></footer>
     </form>}
   </section>;
 }
@@ -61,6 +63,7 @@ export function OrderedSettings<T>({ title, intro, disabled, rows, change, descr
   addLabel: string;
   children?: ReactNode;
 }) {
+  const t = useText();
   function move(index: number, delta: number) {
     const items = [...rows];
     [items[index], items[index + delta]] = [items[index + delta], items[index]];
@@ -72,9 +75,9 @@ export function OrderedSettings<T>({ title, intro, disabled, rows, change, descr
       const content = <div className="settings-row">
         {fields.map(field => <EditorField key={field.label} field={field} disabled={disabled}/>)}
         <span className="settings-order">
-          <button type="button" aria-label={`Move ${label} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden="true"/></button>
-          <button type="button" aria-label={`Move ${label} down`} disabled={index === rows.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden="true"/></button>
-          <button type="button" aria-label={`Remove ${label}`} onClick={() => change(rows.filter((_, at) => at !== index))}><Trash2 aria-hidden="true"/></button>
+          <button type="button" aria-label={t("Move {label} up", { label })} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp aria-hidden="true"/></button>
+          <button type="button" aria-label={t("Move {label} down", { label })} disabled={index === rows.length - 1} onClick={() => move(index, 1)}><ArrowDown aria-hidden="true"/></button>
+          <button type="button" aria-label={t("Remove {label}", { label })} onClick={() => change(rows.filter((_, at) => at !== index))}><Trash2 aria-hidden="true"/></button>
         </span>
       </div>;
       return detail ? <section className="settings-role" key={index}>{content}{detail}</section> : <Fragment key={index}>{content}</Fragment>;
@@ -91,11 +94,12 @@ export function PermissionGrid({ role, resources, actions, enabled, change }: {
   enabled: string[];
   change: (permissions: string[]) => void;
 }) {
-  return <div className="permission-grid" role="group" aria-label={`${role} permissions`}>
+  const t = useText();
+  return <div className="permission-grid" role="group" aria-label={t("{role} permissions", { role })}>
     <span/>{actions.map(action => <span key={action.id}>{action.label}</span>)}
     {resources.map(resource => <div className="permission-row" key={resource.id}><span>{resource.label}</span>{actions.map(action => {
       const key = `${resource.id}.${action.id}`;
-      return <label key={key}><input type="checkbox" aria-label={`${role} ${resource.id} ${action.id}`} checked={enabled.includes(key)}
+      return <label key={key}><input type="checkbox" aria-label={t("{role} {resource} {action}", { role, resource: t(resource.id), action: t(action.id) })} checked={enabled.includes(key)}
         onChange={event => change(event.target.checked ? [...enabled, key] : enabled.filter(value => value !== key))}/></label>;
     })}</div>)}
   </div>;

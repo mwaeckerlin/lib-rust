@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type MouseEvent, type FocusEvent, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
@@ -20,6 +21,7 @@ type PreviewControls = { show: (item: T, x: number, y: number, pinned?: boolean)
 const PreviewContext = createContext<PreviewControls | null>(null);
 
 function Provider({ items, location, label, describe, children }: { items: T[]; location: string; label: string; describe: (item: T) => PreviewContent; children: ReactNode }) {
+  const t = useText();
   const [preview, setPreview] = useState<Preview | null>(null)
   const panel = useRef<HTMLElement>(null)
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
@@ -76,7 +78,7 @@ function Provider({ items, location, label, describe, children }: { items: T[]; 
   const controls = useMemo(() => ({ show, leave, close, current: preview?.id ?? null, popup }), [show, leave, close, preview?.id, popup])
   return <PreviewContext.Provider value={controls}>{children}{content && preview && createPortal(
     <aside ref={panel} id={popup} className="task-preview" role="dialog" aria-label={label} aria-modal="false" data-pinned={preview.pinned} onPointerEnter={cancel} onPointerLeave={leave} onPointerDown={pin} onFocus={pin}>
-      <header><h2>{content.title}</h2><button type="button" aria-label="Close preview" onClick={close}><X aria-hidden="true"/></button></header>
+      <header><h2>{content.title}</h2><button type="button" aria-label={t("Close preview")} onClick={close}><X aria-hidden="true"/></button></header>
       <section className="preview-text">
         {content.description && <p>{content.description}</p>}
         {content.details && <div className="preview-details markdown-preview">{content.details}</div>}

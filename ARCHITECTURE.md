@@ -1,37 +1,35 @@
-# Architektur
+# Architecture
 
-## Ziel
+## Goal
 
-Eine gemeinsame Implementierung pro UI-Element. Farben, Abstände, Typografie, Interaktion und zugängliches Markup gehören in die Library. Anwendungen liefern Inhalte, Datenquellen und die für ihre Funktionen nötigen Aktionen.
+Each interface element has one implementation. The library defines its colours, spacing, typography, interaction and accessible markup. Applications supply content, data sources and actions.
 
-## Zielstruktur des Cargo-Workspace
+## Workspace
 
-| Crate | Zuständigkeit |
+| Crate | Responsibility |
 | --- | --- |
-| `mrw-ui` | Leptos-Komponenten für Browser und WebAssembly. Navigation, Profilmenü, Dialoge, Tabellen, Messwertkarten und Diagramme. |
-| `mrw-web` | Axum-Bausteine für den nativen Server. Auslieferung des Startdokuments und der Assets, WebSocket-Ereignisse und gemeinsame Sitzungsfunktionen. Jede App gibt ihre Marke und den Einstiegspunkt ihres Browser-Builds an. |
-| `mrw-assets` | Plattformunabhängige CSS-Dateien, Design-Tokens und React-Bindings. Axum und der Browser-Build verwenden dieselben Assets. |
-| `mrw-time` | Gregorianische Kalenderdaten sowie Zeitfunktionen für UTC und Europa/Zurich. |
-| `mrw-tree` | Interaktive Baumdiagramme, SVG und eigenständige HTML-Exporte. Browser und Server greifen auf dieselben Renderer-Artefakte zu. |
+| `mrw-ui` | Leptos components for browsers and WebAssembly, including navigation, account menus, dialogs, tables, reading cards and charts. |
+| `mrw-web` | Axum building blocks for the native server, including the startup page, assets, WebSocket events and sessions. Each app supplies its brand and browser entry point. |
+| `mrw-assets` | Shared CSS, design tokens and React bindings. The Axum server and the browser build use the same assets. |
+| `mrw-time` | Gregorian calendar dates and time functions for UTC and Europe/Zurich. |
+| `mrw-tree` | Interactive tree diagrams, SVG and standalone HTML exports. The browser and server use the same renderer assets. |
 
-Gemeinsame Nachrichten- und Konfigurationstypen erhalten bei Bedarf ein Crate, das auf Browser und Server kompiliert. Domänenlogik wie Heizungsdatenpunkte, Poolregister und Aufgabenmodelle bleibt in den Anwendungen. Gemeinsame Widgets nehmen semantische Optionen wie Titel, Wert und Aktionen entgegen. Ihre öffentliche API legt die Gestaltung fest.
+Shared message and configuration types can live in crates that compile for the browser and server. Applications own domain logic such as heating datapoints, pool registers and task models. Shared widgets accept options such as titles, values and actions through their public API.
 
-Version `0.1.0` exportiert die Schnittstellen von `ui-kit` und `live-server` aus SmartGuard. Seit der Extraktion enthält der Workspace deren Implementierung selbst. `mrw-web` liefert das CSS von `mrw-assets` unter `ui-kit.css` mit der Startseite und dem Startskript aus. Die Lucide-Lizenzhinweise liegen in `mrw-ui`.
+The workspace implements the interfaces originally exported from SmartGuard's `ui-kit` and `live-server` crates. `mrw-web` serves the stylesheet from `mrw-assets` as `ui-kit.css` alongside the startup page and script. The Lucide licence notices are in `mrw-ui`.
 
-Widgets nehmen Daten und Varianten entgegen. Eine Anwendung kann beispielsweise die Akzentfarbe einer Karte, eine optionale Illustration oder die Priorität von Spalten einer Berichtstabelle angeben. Die Bibliothek legt die Darstellung fest. Zusätzliche Anwendungsdaten in Ansichtsprofilen behalten ihre bestehenden JSON-Schlüssel und überstehen den Reset des Dashboards.
+Widgets accept data and variants such as a card accent colour, an optional illustration or column priority in a report table. The library controls how they render. Additional application data in view profiles keeps its JSON keys and survives a dashboard reset.
 
-Der JavaScript-Build verwendet den Header aus `mrw-ui` über WebAssembly. `mrw-assets` liefert React-Bindings für die Seitenleiste, Formulare, Status-Boards, hierarchische Listen, Editoren, Verlauf, Einstellungen und Planung. Der Build ermittelt die Dateien über die von Cargo aufgelöste Bibliotheksrevision. Baumdiagramme behalten ihre bisherige HTML-Vorlage, ihre Schriften und ihre Browser-Implementierung.
+JavaScript applications use the `mrw-ui` header through WebAssembly. `mrw-assets` supplies React bindings for sidebars, forms, status boards, hierarchical lists, editors, history, settings and scheduling. The browser build finds these assets in the revision resolved by Cargo. The tree renderer keeps its HTML template, fonts and browser implementation.
 
-## Extraktion
+## Integration
 
-1. Die bestehenden SmartGuard-Crates `ui-kit` und `live-server` bilden den Ausgangspunkt. Vor dem Umzug werden Herkunft und Lizenz der Bestandteile geprüft. Die Datumsauswahl erhält eine unabhängige Zeitlogik. Heizkreistypen und deren gespeicherte Konfiguration bleiben bei der App.
-2. SmartGuard und VistaPool wechseln gemeinsam auf dieselbe Revision von `lib-rust`. Die CI prüft dafür in beiden Apps den Start, die Navigation und die betroffenen Widgets. Die gemeinsame CSS-Datei stammt aus einem Crate.
-3. ToDos Axum-Server verwendet die serverseitigen Crates direkt. Der React/Vite-Build bindet gemeinsame Widgets über einen WebAssembly- und JavaScript-Einstieg ein. Der gemeinsame Header enthält die Hauptansichten und das Profilmenü. Projektwahl, Projektaktionen und Filter stehen in der Seitenleiste. Aufgabenmodell, Rollen und Persistenz verwaltet ToDo.
+Axum servers import the native crates directly. Leptos applications use the shared browser components. React and Vite builds can import the same header through WebAssembly and use the shared React bindings for other widgets. The shared layout puts main views and the account menu in the header and can put contextual controls in a sidebar. Each application supplies its domain data and keeps ownership of its configuration and persistence. Application CI checks startup, navigation and the widgets the application uses.
 
-## Lizenz und Veröffentlichung
+## Licence and releases
 
-Der eigene Code von `lib-rust` steht unter MIT. Die übernommenen Lizenzhinweise für Lucide und die vendorte `paste`-Implementierung gelten für deren Bestandteile.
+The library's own code uses the MIT licence. Lucide and the vendored `paste` implementation carry their own licence notices.
 
-Ein Git-Tag bezeichnet eine Workspace-Version. Die CI baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für `wasm32-unknown-unknown`. Bei der Umstellung prüfen die Anwendungen die Integration in ihren eigenen Builds. Jede App hält die aufgelöste Revision in ihrem `Cargo.lock` fest und baut mit `--locked`.
+A Git tag identifies each workspace release. CI builds and tests the native workspace and builds `mrw-ui` for `wasm32-unknown-unknown`. Each application checks the integration in its own build, records the resolved revision in `Cargo.lock` and builds with `--locked`.
 
-Git-Tags sind die erste Bezugsquelle. Sobald die Bibliothek öffentlich nutzbar sein soll, können dafür freigegebene Crates mit `cargo publish -p <crate>` auf crates.io veröffentlicht werden. Crates, von denen andere abhängen, werden zuerst veröffentlicht.
+Applications install releases from Git tags. A release to crates.io would use `cargo publish -p <crate>` for each crate, with dependency crates published first.

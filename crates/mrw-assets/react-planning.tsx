@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { useEffect, useState, type ReactNode } from 'react';
 import { EditorField, type Field } from './shared-editor';
 
@@ -17,6 +18,7 @@ interface Props<T> {
 }
 
 export function PlanningPanel<T extends { id: string; title: string }>({ entries, sequence, editable, labels, create, describe, fields, onSave }: Props<T>) {
+  const t = useText();
   const [draft, setDraft] = useState(create);
   const [original, setOriginal] = useState(draft);
   const [baseline, setBaseline] = useState(sequence);
@@ -43,13 +45,13 @@ export function PlanningPanel<T extends { id: string; title: string }>({ entries
     })}</ul></section>
     <form aria-busy={busy} onSubmit={event => { event.preventDefault(); void save(); }}>
       <h2>{draft.id ? labels.edit : labels.create}</h2>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
       {(dirty || draft.id) && sequence !== baseline && <aside className="notice"><p>{labels.changed}</p>
         <button type="button" disabled={busy} onClick={() => start(entries.find(entry => entry.id === draft.id) ?? create())}>{labels.reload}</button>
       </aside>}
       <fieldset disabled={!editable || busy}>
         {fields(draft, patch => setDraft(previous => ({ ...previous, ...patch }))).map(field => <EditorField key={field.label} field={field} disabled={!editable || busy}/>)}
-        <footer><button className="primary">{busy ? 'Saving' : labels.save}</button><button type="button" onClick={() => start(create())}>{labels.create}</button></footer>
+        <footer><button className="primary">{busy ? t("Saving") : labels.save}</button><button type="button" onClick={() => start(create())}>{labels.create}</button></footer>
       </fieldset>
     </form>
   </section>;

@@ -76,7 +76,7 @@ pub fn at_clock(days: i64, seconds: i64) -> (i64, Clock) {
     }
 }
 
-/// Yesterday at the clock time of `now`: the comparison point of «Gestern bis ‹Uhrzeit›».
+/// Yesterday at the clock time of `now`: the comparison point of “Yesterday up to this time”.
 pub fn yesterday_at_clock(now: i64) -> (i64, Clock) {
     let wall = local(now);
     at_clock(wall.div_euclid(DAY) - 1, wall.rem_euclid(DAY))

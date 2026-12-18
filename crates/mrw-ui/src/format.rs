@@ -66,7 +66,7 @@ pub fn number_plain(value: f64, decimals: usize) -> String {
     intl_number(value, decimals, false).unwrap_or_else(|| format!("{:.*}", decimals, rounded_zero(value, decimals)))
 }
 
-/// How long ago something was, in the language of the user: «vor 3 Minuten».
+/// How long ago something was, in the language of the user: “3 minutes ago”.
 pub fn age_text(seconds: f64) -> String {
     let seconds = seconds.max(0.0);
     let (value, unit) = if seconds < 60.0 {

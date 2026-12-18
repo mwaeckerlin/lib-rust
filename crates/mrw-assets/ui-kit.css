@@ -502,7 +502,7 @@ header.top[data-layout="wide"]:not([data-inline-groups]) li.group[data-open="tru
   box-shadow: var(--elevation-panel);
 }
 
-/* compact: the pages fold into «Menü» before the brand, a panel below the header that shows
+/* compact: the pages fold into the menu button before the brand, a panel below the header that shows
    every page and the pages of each group, in columns where the window is wide enough; the status
    and the account stand at the end, the status with its text */
 header.top:not([data-layout="wide"]) .status-area { margin-left: auto; }
@@ -568,7 +568,7 @@ header.top:not([data-layout="wide"]) li.group > .group-links { padding-left: cal
 }
 @keyframes status-reading { to { transform: rotate(1turn); } }
 
-/* tight: two rows, both on the edges of the page. The first holds «Menü» and the brand, the
+/* tight: two rows, both on the edges of the page. The first holds the menu button and the brand, the
    second the status with its short word and the running commands at the start and the account
    by its symbol at the end, so a long user name never widens the header; the account menu names
    the user in full. A long command wraps between words inside its chip. */

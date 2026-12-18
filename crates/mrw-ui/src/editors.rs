@@ -374,7 +374,7 @@ pub fn WriteEditor(
     }
 }
 
-/// A label that ends in a unit in brackets, «Preis (Rp./kWh)», as its name and its unit; any
+/// A label that ends in a unit in brackets, “Price (Rp./kWh)”, as its name and its unit; any
 /// other label stays whole, without a unit.
 pub fn split_unit(label: &str) -> (String, Option<String>) {
     match label.strip_suffix(')').and_then(|rest| rest.rsplit_once(" (")) {
@@ -386,7 +386,7 @@ pub fn split_unit(label: &str) -> (String, Option<String>) {
 /// A form row aligns label/help and control/unit/`after` columns. Rows narrower than 35rem stack the control below its label.
 ///
 /// - `label`: the name in the current language. A name that ends in a unit in brackets,
-///   «Preis (Rp./kWh)», shows its name in the label and its unit beside the control (`split_unit`).
+///   “Price (Rp./kWh)”, shows its name in the label and its unit beside the control (`split_unit`).
 /// - `unit`: the unit beside the control where the name carries none, such as «%».
 /// - `control`: the id of the control the label names. Without one the row holds several
 ///   controls with labels of their own, such as the days of a week, and the label names them as

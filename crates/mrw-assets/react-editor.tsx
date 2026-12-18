@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Portal } from '@headlessui/react';
 import { DateField, MultiSelection } from './shared-fields';
@@ -12,19 +13,20 @@ import '@milkdown/crepe/theme/common/style.css';
 
 const toolbarIcon=(Icon:LucideIcon,label:string)=>renderToStaticMarkup(<Icon role="img" aria-label={label} aria-hidden={false}><title>{label}</title></Icon>);
 export function MarkdownEditor({value,onChange,read,label}:{value:string;label:string;onChange:(text:string)=>void;read:React.MutableRefObject<(()=>string)|null>}){
+  const t = useText();
   const root=useRef<HTMLDivElement>(null);const update=useRef(onChange);update.current=onChange;
   const [error,setError]=useState('');
   useEffect(()=>{if(!root.current)return;let active=true,ready=false,last=value,canonical=value;const crepe=new Crepe({root:root.current,defaultValue:value,features:{[Crepe.Feature.ImageBlock]:false,[Crepe.Feature.Latex]:false,[Crepe.Feature.BlockEdit]:false,[Crepe.Feature.Toolbar]:false,[Crepe.Feature.TopBar]:true},featureConfigs:{[Crepe.Feature.TopBar]:{
-    headingOptions:[{label:'Paragraph',level:null},...[2,3,4,5,6].map(level=>({label:`Heading ${level}`,level}))],
-    boldIcon:toolbarIcon(Bold,'Bold'),italicIcon:toolbarIcon(Italic,'Italic'),strikethroughIcon:toolbarIcon(Strikethrough,'Strikethrough'),codeIcon:toolbarIcon(Code,'Inline code'),linkIcon:toolbarIcon(Link,'Link'),tableIcon:toolbarIcon(Table,'Table'),codeBlockIcon:toolbarIcon(CodeXml,'Code block'),bulletListIcon:toolbarIcon(List,'Bullet list'),orderedListIcon:toolbarIcon(ListOrdered,'Numbered list'),taskListIcon:toolbarIcon(ListTodo,'Task list'),quoteIcon:toolbarIcon(Quote,'Quote'),hrIcon:toolbarIcon(Minus,'Horizontal rule'),
-    buildTopBar:builder=>{builder.addGroup('history','History').addItem('undo',{icon:toolbarIcon(Undo2,'Undo'),active:()=>false,onRun:(ctx:Ctx)=>{ctx.get(commandsCtx).call(undoCommand.key);}}).addItem('redo',{icon:toolbarIcon(Redo2,'Redo'),active:()=>false,onRun:(ctx:Ctx)=>{ctx.get(commandsCtx).call(redoCommand.key);}});}
+    headingOptions:[{label:t("Paragraph"),level:null},...[2,3,4,5,6].map(level=>({label:t("Heading {level}", { level }),level}))],
+    boldIcon:toolbarIcon(Bold,t("Bold")),italicIcon:toolbarIcon(Italic,t("Italic")),strikethroughIcon:toolbarIcon(Strikethrough,t("Strikethrough")),codeIcon:toolbarIcon(Code,t("Inline code")),linkIcon:toolbarIcon(Link,t("Link")),tableIcon:toolbarIcon(Table,t("Table")),codeBlockIcon:toolbarIcon(CodeXml,t("Code block")),bulletListIcon:toolbarIcon(List,t("Bullet list")),orderedListIcon:toolbarIcon(ListOrdered,t("Numbered list")),taskListIcon:toolbarIcon(ListTodo,t("Task list")),quoteIcon:toolbarIcon(Quote,t("Quote")),hrIcon:toolbarIcon(Minus,t("Horizontal rule")),
+    buildTopBar:builder=>{builder.addGroup('history',t("History")).addItem('undo',{icon:toolbarIcon(Undo2,t("Undo")),active:()=>false,onRun:(ctx:Ctx)=>{ctx.get(commandsCtx).call(undoCommand.key);}}).addItem('redo',{icon:toolbarIcon(Redo2,t("Redo")),active:()=>false,onRun:(ctx:Ctx)=>{ctx.get(commandsCtx).call(redoCommand.key);}});}
   }}});
     const current=()=>{if(!ready)return value;const markdown=crepe.getMarkdown();return markdown===canonical?value:markdown;};read.current=current;
     crepe.on(listener=>listener.markdownUpdated((_ctx,markdown)=>{if(active&&ready&&markdown!==last){last=markdown;update.current(markdown);}}));
-    crepe.create().then(()=>{if(!active)return;canonical=crepe.getMarkdown();last=canonical;ready=true;}).catch(e=>{if(active)setError(`The formatted editor could not load: ${e.message}`);});
+    crepe.create().then(()=>{if(!active)return;canonical=crepe.getMarkdown();last=canonical;ready=true;}).catch(e=>{if(active)setError(t("The formatted editor could not load: {message}", { message: e.message }));});
     return()=>{active=false;if(read.current===current)read.current=null;void crepe.destroy();};
   },[]);
-  return <>{error&&<p role="alert">{error}</p>}<div ref={root} className="formatted-editor" aria-label={label} onKeyDown={event=>{const button=(event.target as Element).closest<HTMLButtonElement>('.milkdown-top-bar button');if(button&&(event.key==='Enter'||event.key===' ')){event.preventDefault();button.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}}}/></>;
+  return <>{error&&<p role="alert">{t(error)}</p>}<div ref={root} className="formatted-editor" aria-label={label} onKeyDown={event=>{const button=(event.target as Element).closest<HTMLButtonElement>('.milkdown-top-bar button');if(button&&(event.key==='Enter'||event.key===' ')){event.preventDefault();button.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));}}}/></>;
 }
 
 type Option = { id: string; title: string };
@@ -90,6 +92,7 @@ interface EditorProps<T extends Versioned> {
 }
 
 export function RecordEditor<T extends Versioned>({ initial, current, readonly, focus, labels, fields, details, history, onSave, onAccepted, onClose }: EditorProps<T>) {
+  const t = useText();
   const heading = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const detailsReader = useRef<(() => string) | null>(null);
@@ -144,27 +147,27 @@ export function RecordEditor<T extends Versioned>({ initial, current, readonly, 
 
   return <dialog ref={dialog} className="task-editor" aria-labelledby={heading} onCancel={event => { event.preventDefault(); close(); }}>
     <header><h2 id={heading}>{isNew ? labels.create : labels.edit}</h2></header>
-    {discard ? <section><p>{labels.discard}</p><button type="button" onClick={() => setDiscard(false)}>Keep editing</button><button type="button" onClick={onClose}>Discard changes</button></section> : <>
-      {error && <p role="alert">{error}</p>}
-      {stale && <aside className="notice"><p>{labels.changed}</p><button type="button" disabled={busy} onClick={() => { replace(current); setError(''); }}>Reload current version</button></aside>}
+    {discard ? <section><p>{labels.discard}</p><button type="button" onClick={() => setDiscard(false)}>{t("Keep editing")}</button><button type="button" onClick={onClose}>{t("Discard changes")}</button></section> : <>
+      {error && <p role="alert">{t(error)}</p>}
+      {stale && <aside className="notice"><p>{labels.changed}</p><button type="button" disabled={busy} onClick={() => { replace(current); setError(''); }}>{t("Reload current version")}</button></aside>}
       <Portal.Group target={dialog}><form aria-busy={busy} onSubmit={event => { event.preventDefault(); void save(); }}>
         <fieldset disabled={readonly || busy} className="task-fields" aria-label={labels.properties}>
           {fields(draft, patch => setDraft(previous => ({ ...previous, ...patch }))).map(field => <EditorField key={field.label} field={field} disabled={readonly || busy}/>)}
         </fieldset>
         <section className="editor-content" inert={busy}>
-          <div role="tablist" aria-label="Details editor">
-            <button type="button" role="tab" aria-selected={!revisionView} onClick={() => { setDraft(snapshot()); setRevisionView(false); }}>Details</button>
+          <div role="tablist" aria-label={t("Details editor")}>
+            <button type="button" role="tab" aria-selected={!revisionView} onClick={() => { setDraft(snapshot()); setRevisionView(false); }}>{t("Details")}</button>
             <button type="button" role="tab" aria-selected={revisionView} disabled={isNew} onClick={() => { setDraft(snapshot()); setRevisionView(true); }}>{labels.history}</button>
           </div>
-          {!revisionView && <div className="editor-mode"><button type="button" aria-pressed={source} onClick={() => { setDraft(snapshot()); setSource(!source); }}>Markdown source</button></div>}
+          {!revisionView && <div className="editor-mode"><button type="button" aria-pressed={source} onClick={() => { setDraft(snapshot()); setSource(!source); }}>{t("Markdown source")}</button></div>}
           {revisionView ? history({ value: draft, canRestore: !readonly && !dirty, restore }) :
-            source ? <label className="source-editor">Details Markdown<textarea className="markdown-source" value={details.text(draft)} readOnly={readonly} onChange={event => setDraft(details.set(draft, event.target.value))}/></label> :
-            readonly ? <div className="markdown-preview" aria-label="Formatted details"><MarkdownContent source={details.text(draft)}/></div> :
-            <MarkdownEditor key={editorKey} label="Formatted details" value={details.text(draft)} read={detailsReader} onChange={text => setDraft(previous => details.set(previous, text))}/>
+            source ? <label className="source-editor">{t("Details Markdown")}<textarea className="markdown-source" value={details.text(draft)} readOnly={readonly} onChange={event => setDraft(details.set(draft, event.target.value))}/></label> :
+            readonly ? <div className="markdown-preview" aria-label={t("Formatted details")}><MarkdownContent source={details.text(draft)}/></div> :
+            <MarkdownEditor key={editorKey} label={t("Formatted details")} value={details.text(draft)} read={detailsReader} onChange={text => setDraft(previous => details.set(previous, text))}/>
           }
         </section>
-        <footer><button type="submit" className="primary" disabled={readonly || busy}>{busy ? 'Saving' : labels.save}</button><button type="button" disabled={busy} onClick={close}>Cancel</button>
-          <span>{readonly ? 'Read-only access' : dirty ? 'Unsaved changes' : isNew ? labels.create : `Version ${draft.version}`}</span>
+        <footer><button type="submit" className="primary" disabled={readonly || busy}>{busy ? t("Saving") : labels.save}</button><button type="button" disabled={busy} onClick={close}>{t("Cancel")}</button>
+          <span>{readonly ? t("Read-only access") : dirty ? t("Unsaved changes") : isNew ? labels.create : t("Version {version}", { version: draft.version })}</span>
         </footer>
       </form></Portal.Group>
     </>}

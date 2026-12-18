@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { MarkdownContent } from './shared-preview';
 
@@ -8,10 +9,11 @@ export function PropertyChanges({ changes }: { changes: { label: string; before:
 }
 
 export function RevisionDocument({ title = '', description = '', details = '' }: { title?: string; description?: string; details?: string }) {
+  const t = useText();
   return <>
-    <label>Historical title<input readOnly value={title}/></label>
-    <label>Historical description<textarea readOnly value={description}/></label>
-    <label>Historical details<textarea readOnly value={details}/></label>
+    <label>{t("Historical title")}<input readOnly value={title}/></label>
+    <label>{t("Historical description")}<textarea readOnly value={description}/></label>
+    <label>{t("Historical details")}<textarea readOnly value={details}/></label>
     <div className="markdown-preview"><MarkdownContent source={details}/></div>
   </>;
 }
@@ -25,13 +27,15 @@ interface Props<T> {
   summary: (entry: T) => { title: string; actor: string; action: string; fields: string };
   detail: (entry: T) => ReactNode;
   restoreFields?: string[];
+  fieldName?: (field: string) => string;
   restoreLabel?: string;
   onRestore?: (entry: T, fields: string[]) => Promise<void>;
   canRestore?: (entry: T) => boolean;
   error?: string;
 }
 
-export function RevisionHistory<T extends Revision>({ label, feed, revision, pageSize, load, summary, detail, restoreFields, restoreLabel, onRestore, canRestore, error }: Props<T>) {
+export function RevisionHistory<T extends Revision>({ label, feed, revision, pageSize, load, summary, detail, restoreFields, fieldName, restoreLabel, onRestore, canRestore, error }: Props<T>) {
+  const t = useText();
   const [items, setItems] = useState<T[]>([]);
   const [pending, setPending] = useState<T[] | null>(null);
   const [chosen, setChosen] = useState<T | null>(null);
@@ -82,23 +86,23 @@ export function RevisionHistory<T extends Revision>({ label, feed, revision, pag
     {(failure || error) && <p role="alert">{failure || error}</p>}
     {pending && <aside className="history-pending"><button type="button" onClick={() => {
       setItems(pending); setMore(pending.length === pageSize); select(pending[0] ?? null); setPending(null);
-    }}>Show new revisions</button></aside>}
+    }}>{t("Show new revisions")}</button></aside>}
     <ol className="history-list">{items.map(entry => {
       const { title, actor, action, fields } = summary(entry);
       return <li key={entry.id}><button type="button" onClick={() => select(entry)} aria-pressed={chosen?.id === entry.id}>
         <time dateTime={entry.at}>{new Date(entry.at).toLocaleString()}</time><strong>{title}</strong><span>{actor}</span><span>{action}</span><span>{fields}</span>
       </button></li>;
     })}</ol>
-    {!items.length && <p>No saved revisions.</p>}
-    {more && <button type="button" onClick={() => void moreItems()}>Load older revisions</button>}
-    {chosen && <section className="revision" aria-label="Historical revision">
-      <h3>Revision {chosen.sequence}</h3><p>{summary(chosen).actor} · {new Date(chosen.at).toLocaleString()}</p>
+    {!items.length && <p>{t("No saved revisions.")}</p>}
+    {more && <button type="button" onClick={() => void moreItems()}>{t("Load older revisions")}</button>}
+    {chosen && <section className="revision" aria-label={t("Historical revision")}>
+      <h3>{t("Revision {sequence}", { sequence: chosen.sequence })}</h3><p>{summary(chosen).actor} · {new Date(chosen.at).toLocaleString()}</p>
       {detail(chosen)}
       {onRestore && restoreFields && canRestore?.(chosen) && <>
-        <fieldset><legend>Fields to restore</legend>{restoreFields.map(field => <label className="check" key={field}>
-          <input type="checkbox" aria-label={`Restore ${field}`} checked={fields.includes(field)} onChange={event => setFields(event.target.checked ? [...fields, field] : fields.filter(value => value !== field))}/>{field.replaceAll('_', ' ')}
+        <fieldset><legend>{t("Fields to restore")}</legend>{restoreFields.map(field => <label className="check" key={field}>
+          <input type="checkbox" aria-label={t("Restore {field}", { field: fieldName?.(field) ?? field })} checked={fields.includes(field)} onChange={event => setFields(event.target.checked ? [...fields, field] : fields.filter(value => value !== field))}/>{fieldName?.(field.replaceAll('_', ' ')) ?? field.replaceAll('_', ' ')}
         </label>)}</fieldset>
-        <button type="button" className="primary" disabled={!fields.length} onClick={() => void restore()}>Restore selected fields</button>
+        <button type="button" className="primary" disabled={!fields.length} onClick={() => void restore()}>{t("Restore selected fields")}</button>
         <button type="button" onClick={() => setFields(restoreFields)}>{restoreLabel}</button>
       </>}
     </section>}

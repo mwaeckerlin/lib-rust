@@ -11,13 +11,13 @@ use leptos::prelude::*;
 pub enum Icon {
     /// The mark of the brand: Lucide «fan», the fan of the heat pump.
     Brand,
-    /// «Menü» while the navigation is closed: Lucide «menu».
+    /// Menu button while the navigation is closed: Lucide «menu».
     Menu,
     /// Add an item.
     Plus,
     /// Read the current values again: Lucide «rotate-cw».
     Refresh,
-    /// «Menü» while the navigation is open: Lucide «x».
+    /// Menu button while the navigation is open: Lucide «x».
     Close,
     /// Download the chart table.
     Download,
@@ -39,25 +39,25 @@ pub enum Icon {
     Languages,
     /// The arrow of a group of pages: Lucide «chevron-down».
     Chevron,
-    /// «Übersicht»: Lucide «layout-dashboard».
+    /// Overview: Lucide «layout-dashboard».
     Overview,
-    /// «Raumtemperatur»: Lucide «thermometer».
+    /// Room temperature: Lucide «thermometer».
     Temperature,
     /// Hot water: Lucide «droplet».
     Water,
     /// A heating or cooling circuit: Lucide «route».
     Circuit,
-    /// «Anlagenteile»: Lucide «layers».
+    /// System components: Lucide «layers».
     Parts,
-    /// «Energiekosten»: Lucide «zap».
+    /// Energy costs: Lucide «zap».
     Energy,
-    /// «Änderungen»: Lucide «history».
+    /// Changes: Lucide «history».
     Changes,
-    /// «Fehler»: Lucide «triangle-alert».
+    /// Errors: Lucide «triangle-alert».
     Errors,
     /// «System»: Lucide «info».
     System,
-    /// «Einstellungen»: Lucide «settings-2».
+    /// Settings: Lucide «settings-2».
     Settings,
     /// Normal installation status: Lucide «circle-check».
     CircleCheck,

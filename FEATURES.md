@@ -1,12 +1,13 @@
-# Funktionen
+# Features
 
-- **F1 Gemeinsame Browser-Oberfläche.** `mrw-ui` stellt die Komponenten und Übersetzungsschlüssel bereit. `mrw-assets` enthält Design-Tokens und die Styles für Komponenten, Formulare und Berichte.
-- Kurze Status- und Fehlermeldungen passen ihre Breite dem Inhalt an. Längere Texte brechen bei begrenzter Zeilenlänge um.
-- Die Navigation bleibt sichtbar, während der Inhalt scrollt. Links zu Abschnitten scrollen zum Ziel im Inhaltsbereich.
-- Anwendungen liefern Daten, Beschriftungen und Aktionen für Anmeldung, Einstellungen, Systemdaten, Messwerte, historische Zustände, Berichte, Downloads und Revisionen. Die Bibliothek rendert die Felder, Gruppen, Tabellen, Dialoge und Statusanzeigen.
-- **F2 Gemeinsamer Server-Code.** `mrw-web` stellt Startseite, Startskript, Stylesheet, WebSockets und Sitzungen bereit. Die Geräte-Apps teilen Basisfunktionen für Datenbankkonfiguration, Betriebseinstellungen und das Lesen und Speichern von Messwerten.
-- Die Aufzeichnung berechnet Zeitabschnitte und reduziert Datenreihen mit gemeinsamen Funktionen. Sie unterstützt Datenbankschemas mit und ohne gespeicherten Angaben zur zeitlichen Abdeckung.
-- Anwendungen teilen das Lesen und Schreiben von Cookies und verwenden dieselbe Frist beim Senden von WebSocket-Nachrichten. Der HTTP-Fehlertyp für SmartGuard und VistaPool liefert Status, Fehlercode, Meldung und strukturierte Parameter.
-- **F3 Cargo-Pipeline.** GitHub Actions baut den Workspace nativ, führt seine Tests aus und baut `mrw-ui` für WebAssembly.
-- **F4 Kalender.** `mrw-time` bietet Kalenderfunktionen für UTC und Europa/Zurich.
-- **F5 Baumdiagramme.** `mrw-tree` verarbeitet hierarchische Daten und erzeugt die interaktive Browseransicht sowie SVG und eigenständiges HTML.
+- **F1 Shared interface.** `mrw-ui` supplies browser components and message keys. `mrw-assets` supplies design tokens and styles for components, forms and reports.
+- Short status and error messages fit their content. Longer messages wrap at a limited line length.
+- JavaScript applications can use the same account-menu language chooser as Leptos applications. Shared React components accept an application dictionary.
+- Navigation stays visible as content scrolls. Section links scroll to their target within the content area.
+- Applications supply data, labels and actions for sign-in, settings, system information, readings, historical states, reports, downloads and revisions. The library renders fields, groups, tables, dialogs and status indicators.
+- **F2 Shared server code.** `mrw-web` supplies the startup page and script, stylesheet, WebSockets and sessions. The device applications share database configuration, runtime settings and functions that read and store measurements.
+- The recorder groups measurements by period and reduces time series using shared functions. It supports database schemas with and without stored coverage information.
+- Applications share cookie handling and the WebSocket send deadline. SmartGuard and VistaPool use an HTTP error type that carries the status, error code, message and structured parameters.
+- **F3 Cargo workflow.** GitHub Actions builds and tests the native workspace and builds `mrw-ui` for WebAssembly.
+- **F4 Calendar.** `mrw-time` provides calendar functions for UTC and Europe/Zurich.
+- **F5 Tree diagrams.** `mrw-tree` renders hierarchical data as an interactive browser view, SVG or standalone HTML.

@@ -5,8 +5,8 @@
 //! remeasures when the window or header changes size, navigation text or the current page
 //! changes, or the user, status, language or display level changes. `wide` shows page links,
 //! including the links in each group when their combined width fits. The next candidate keeps groups;
-//! `compact` places them in a panel opened by «Menü» before the brand.
-//! If neither fits, `tight` uses two rows: «Menü» and the brand, then status, running commands
+//! `compact` places them in a panel opened by the menu button before the brand.
+//! If neither fits, `tight` uses two rows: the menu button and the brand, then status, running commands
 //! and the account icon. All navigation destinations remain reachable. The account menu shows
 //! the full user name in every layout.
 
@@ -414,7 +414,7 @@ pub fn Header(
         if !display_settings || level == Level::Standard { user.get() } else { format!("{} · {}", user.get(), level.name()) }
     };
     view! {
-        // the order of the document is the order on the screen in every layout: «Menü» (hidden in
+        // the order of the document is the order on the screen in every layout: the menu button (hidden in
         // the wide layout), the brand, the pages, the status and the account
         <header class="top" node_ref=header data-layout=LAYOUTS[0]>
             <button

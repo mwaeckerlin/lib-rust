@@ -1,5 +1,5 @@
-# Offene Arbeiten
+# Open work
 
-- SmartGuard und VistaPool auf denselben veröffentlichten Tag umstellen und die Browser-Prüfungen beider Anwendungen ausführen.
-- Anwendungsansichten einzeln prüfen und weitere wiederverwendbare Komponenten auslagern.
-- ToDo-Ansichten und Styles gemäss [Architektur](ARCHITECTURE.md#extraktion) in die gemeinsame Oberfläche integrieren.
+- Move SmartGuard and VistaPool to the same published tag and run both browser suites.
+- Review each application view for components that can move into the library.
+- Integrate ToDo views and styles as described in the [architecture](ARCHITECTURE.md#integration).

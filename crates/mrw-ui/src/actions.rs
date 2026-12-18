@@ -12,9 +12,9 @@ use std::cell::Cell;
 /// The symbol of an action.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Symbol {
-    /// The pencil of «Bearbeiten».
+    /// The pencil of “Edit”.
     Pencil,
-    /// The clock with the arrow back of «Verlauf».
+    /// The clock with the arrow back of “History”.
     History,
 }
 

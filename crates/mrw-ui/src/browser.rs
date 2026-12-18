@@ -128,22 +128,27 @@ impl HeaderData {
         Status {
             state,
             text: self.status.clone(),
-            groups: vec![StatusGroup { title: "Status".into(), rows: vec![StatusRow { state, text: self.status.clone() }] }],
+            groups: vec![StatusGroup { title: text::t("ui.status.short"), rows: vec![StatusRow { state, text: self.status.clone() }] }],
             ..Status::default()
         }
     }
 }
 
-fn english(_: &str, key: &str, args: &[(&str, String)]) -> String {
-    match key {
-        "ui.nav.account" => "Account".into(),
-        "ui.nav.label" => "Main navigation".into(),
-        "ui.nav.logout" => "Sign out".into(),
-        "ui.nav.menu" => "Menu".into(),
-        "ui.status.label" => args.iter().find(|(key, _)| *key == "state").map(|(_, state)| state.clone()).unwrap_or_else(|| "Status".into()),
-        "ui.status.short" => "Status".into(),
-        _ => key.into(),
+fn browser_text(language: &str, key: &str, args: &[(&str, String)]) -> String {
+    const KEYS: [&str; 6] = [
+        "ui.nav.account", "ui.nav.label", "ui.nav.language",
+        "ui.nav.logout", "ui.nav.menu", "ui.status.short",
+    ];
+    let words = match language {
+        "de" => ["Konto", "Hauptnavigation", "Sprache", "Abmelden", "Menü", "Status"],
+        "fr" => ["Compte", "Navigation principale", "Langue", "Se déconnecter", "Menu", "État"],
+        "it" => ["Account", "Navigazione principale", "Lingua", "Esci", "Menu", "Stato"],
+        _ => ["Account", "Main navigation", "Language", "Sign out", "Menu", "Status"],
+    };
+    if key == "ui.status.label" {
+        return args.iter().find(|(key, _)| *key == "state").map_or_else(|| words[5].into(), |(_, state)| state.clone());
     }
+    KEYS.iter().position(|entry| *entry == key).map_or(key, |index| words[index]).into()
 }
 
 /// Owns a header mounted by a JavaScript application. Freeing it unmounts the view.
@@ -169,12 +174,31 @@ pub fn mount_header(
     brand_image: String,
     data: &str,
     logout: js_sys::Function,
+    language: Option<String>,
+    language_changed: Option<js_sys::Function>,
 ) -> Result<BrowserHeader, JsValue> {
     let data = ArcRwSignal::new(serde_json::from_str::<HeaderData>(data)
         .map_err(|error| JsValue::from_str(&error.to_string()))?);
     let state = data.clone();
     let mount = leptos::mount::mount_to(host, move || {
-        text::install(vec![Language { code: "en", locale: "en", name: "English" }], english, "mrw-ui.language");
+        let language_settings = language_changed.is_some();
+        let languages = if language_settings { text::LANGUAGES_CH.to_vec() } else {
+            vec![Language { code: "en", locale: "en", name: "English" }]
+        };
+        text::install(languages, browser_text, "mrw-ui.language");
+        if language_settings {
+            let initial = language.as_deref().filter(|code| text::LANGUAGES_CH.iter().any(|language| language.code == *code));
+            text::set_language(initial.unwrap_or("en"));
+            let notify = StoredValue::new_local(language_changed);
+            Effect::new(move |_| {
+                let code = text::language();
+                notify.with_value(|call| {
+                    if let Some(call) = call {
+                        let _ = call.call1(&JsValue::UNDEFINED, &JsValue::from_str(&code));
+                    }
+                });
+            });
+        }
         let logout = StoredValue::new_local(logout);
         let current = state.clone();
         let navigation = state.clone();
@@ -189,10 +213,32 @@ pub fn mount_header(
                 is_current=Callback::new(move |href: String| current.with(|data| data.current == href))
                 status=Signal::derive(move || status.with(HeaderData::status))
                 user=Signal::derive(move || user.with(|data| data.user.clone()))
-                language_settings=false display_settings=false
+                language_settings=language_settings display_settings=false
                 on_logout=Callback::new(move |()| { logout.with_value(|call| { let _ = call.call0(&JsValue::UNDEFINED); }); }) />
             <style>{move || palette.with(|data| data.palette.as_ref().map(Palette::stylesheet).unwrap_or_default())}</style>
         }
     });
     Ok(BrowserHeader { data, _mount: Box::new(mount) })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::browser_text;
+
+    #[test]
+    fn the_browser_header_translates_the_account_controls() {
+        for (language, title, logout) in [
+            ("en", "Language", "Sign out"),
+            ("de", "Sprache", "Abmelden"),
+            ("fr", "Langue", "Se déconnecter"),
+            ("it", "Lingua", "Esci"),
+        ] {
+            assert_eq!(browser_text(language, "ui.nav.language", &[]), title);
+            assert_eq!(browser_text(language, "ui.nav.logout", &[]), logout);
+            assert_eq!(
+                browser_text(language, "ui.status.label", &[("state", "Live".to_owned())]),
+                "Live",
+            );
+        }
+    }
 }

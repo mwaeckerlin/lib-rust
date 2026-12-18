@@ -1,31 +1,34 @@
 - 2026-12-16 **0.1.0**
-    - Anwendungen können die vorhandenen SmartGuard-Komponenten, das CSS, die Startseite und die WebSocket-Bausteine als Cargo-Abhängigkeiten einbinden.
-    - GitHub Actions baut den Workspace und prüft `mrw-ui` zusätzlich für WebAssembly.
+    - Applications can import the existing SmartGuard components, CSS, startup page and WebSocket building blocks as Cargo dependencies.
+    - GitHub Actions builds the workspace and checks `mrw-ui` for WebAssembly.
 - 2026-12-17 **0.1.1**
-    - Komponenten, CSS, Startseite und Socket-Code liegen im Workspace. Formulare und Tabellen bieten allgemeine Varianten.
-    - `mrw-web` stellt OpenID Connect als Cargo-Feature bereit. `mrw-time` teilt die Kalenderfunktionen mit den Anwendungen.
-    - Die WebAssembly-Schnittstelle rendert den gemeinsamen Header auch in JavaScript-Anwendungen. Sie nimmt Navigation, Benutzer, Status und Farbdaten aus der Anwendung entgegen.
-    - Die interaktive Baumansicht und die SVG- und HTML-Ausgabe liegen in `mrw-tree`. Die API-Referenz verwendet einen gemeinsamen Seitenrahmen.
-    - Der eigene Bibliothekscode steht unter MIT.
+    - The workspace contains components, CSS, the startup page and socket code. Forms and tables offer reusable variants.
+    - `mrw-web` provides OpenID Connect as a Cargo feature. Applications share the calendar functions in `mrw-time`.
+    - The WebAssembly bindings render the common header in JavaScript applications using navigation, account, status and colour data supplied by the application.
+    - `mrw-tree` supplies the interactive tree view and SVG and HTML exports. The API reference uses a shared page layout.
+    - The library's own code uses the MIT licence.
 - 2026-12-17 **0.1.2**
-    - Meldungen sind so breit wie ihr Inhalt. Lange Meldungen begrenzen die Zeilenlänge und brechen auf schmalen Bildschirmen um.
+    - Messages fit their content. Long messages wrap within a limited width, including on narrow screens.
 - 2026-12-17 **0.1.3**
-    - Die Navigation bleibt beim Scrollen und beim Öffnen eines Abschnitts über einen Link im Fenster sichtbar.
+    - Navigation remains visible when scrolling and when opening a linked section.
 - 2026-12-17 **0.1.4**
-    - Browser-Komponenten für Betriebseinstellungen, Systemdaten, Steuerung, Berichte und Downloads nutzen gemeinsame Felder, Tabellen, Hilfe und Rückmeldungen.
-    - React-Ansichten für Projekte, Revisionen und Aufgaben verwenden die gemeinsamen Dialoge, Eingabefelder und Statusangaben.
-    - Der Revisionsverlauf fordert eine ältere Seite pro Seitenende einmal gleichzeitig an und übernimmt die Antwort nur für das aktuelle Seitenende.
+    - Browser components for runtime settings, system information, controls, reports and downloads share fields, tables, help and feedback.
+    - React views for projects, revisions and tasks use shared dialogs, fields and status indicators.
+    - Revision history makes one concurrent request for older revisions per page boundary and applies the response only to the current boundary.
 - 2026-12-17 **0.1.5**
-    - Anwendungen liefern die Inhalte für Anmeldung, Messpunktetabellen, Verlauf, Formulare und Berichte. Die Bibliothek rendert die gemeinsamen Felder und Seitenrahmen.
-    - Die Datumsauswahl, die Darstellung strukturierter Texte und Browser-Downloads verwenden jeweils eine gemeinsame Implementierung.
+    - Applications supply content for sign-in, measurement tables, history, forms and reports. The library renders the shared fields and page layouts.
+    - The date picker, structured text rendering and browser downloads each use a shared implementation.
 - 2026-12-17 **0.1.6**
-    - SmartGuard und VistaPool verwenden dieselben Sitzungsabläufe, Datenbankeinstellungen, Messintervalle und SQL-Funktionen für aufgezeichnete Werte.
-    - SmartGuard, VistaPool und ToDo verwenden dieselbe Umsetzung von SQL-Platzhaltern für PostgreSQL.
+    - SmartGuard and VistaPool share session handling, database settings, measurement intervals and SQL functions for recorded values.
+    - SmartGuard, VistaPool and ToDo share PostgreSQL placeholder handling.
 - 2026-12-18 **0.1.7**
-    - Berichte können denselben Schutz für bearbeitete Diagrammnamen wie Dashboards verwenden. Der eigene Fokus-Callback des Berichts ist optional.
+    - Reports can use the same protection for edited chart labels as dashboards. The report focus callback is optional.
 - 2026-12-18 **0.1.8**
-    - SmartGuard und VistaPool verwenden dieselben Browserfunktionen für Anmeldung, Sitzung, Fehlermeldungen und verschiebbare Übersichten.
-    - SmartGuard und VistaPool verwenden gemeinsame Betriebseinstellungen, HTTP-Fehler und Funktionen für die Aufzeichnung. Bestehende Datenbanken behalten ihr Schema.
-    - Alle drei Anwendungen teilen das Lesen und Schreiben von Cookies, die gemeinsame Logik für das Beenden des Servers und die Frist für WebSocket-Nachrichten.
-    - Der gemeinsame OIDC-Code liest die Anbieterinformationen und prüft signierte Tokens nach den Vorgaben der jeweiligen Anwendung.
-    - Die Tokenprüfung verwendet eine Version von `jsonwebtoken` mit der Korrektur für CVE-2026-25537.
+    - SmartGuard and VistaPool share browser code for sign-in, sessions, error messages and dashboard reordering.
+    - SmartGuard and VistaPool share runtime settings, HTTP errors and recording functions. Existing databases keep their schemas.
+    - All three applications share cookie handling, graceful server shutdown and the WebSocket send deadline.
+    - Shared OIDC code fetches provider metadata and verifies signed tokens according to each application's requirements.
+    - Token verification uses a `jsonwebtoken` release that fixes CVE-2026-25537.
+- 2026-12-18 **0.1.9**
+    - Use English for the project documentation and API examples.
+    - Expose the shared account-menu language chooser and allow React views to render translated labels and messages.

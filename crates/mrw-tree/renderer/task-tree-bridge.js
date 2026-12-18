@@ -1,12 +1,13 @@
 /* Connect the shared task-tree element to the project editor. */
 export function connectOriginalTree(host, environment) {
   const native=host.renderer;
+  const translate = environment.translate ?? ((source, args) => source.replace('{title}', () => args?.title ?? ''));
   const {document,NODES,STATUS,WEEK,BORDER,DUE,THEME,SVG,svg,circles,labelLayer,ancestors,inside,fill,stroke,open,labels,refreshLegend}=native;
   const observers=[];
   const observe=(callback,target,options)=>{const observer=new MutationObserver(callback);observer.observe(target,options);observers.push(observer);};
   document.documentElement.style.setProperty('--tree-focus',THEME.ink);
   const legend=document.createElement('details');legend.className='tree-legend';
-  const legendLabel=document.createElement('summary');legendLabel.textContent='Legend';legend.appendChild(legendLabel);
+  const legendLabel=document.createElement('summary');legendLabel.textContent=translate('Legend');legend.appendChild(legendLabel);
   const originalLegend=document.querySelector('body>main>aside');originalLegend.before(legend);legend.appendChild(originalLegend);
   const narrow=matchMedia('(max-width:48rem)');const legendLayout=()=>{legend.open=!narrow.matches;};legendLayout();narrow.addEventListener('change',legendLayout);
   const chart=document.getElementById('chart');
@@ -27,7 +28,7 @@ export function connectOriginalTree(host, environment) {
   };
   function decorate(circle,index){
     if(!circle)return;
-    const data=NODES[index];circle.setAttribute('role','button');circle.setAttribute('tabindex','0');circle.setAttribute('aria-label',`Bubble ${data.title}`);
+    const data=NODES[index];circle.setAttribute('role','button');circle.setAttribute('tabindex','0');circle.setAttribute('aria-label',translate('Bubble {title}', { title: data.title }));
     circle.dataset.status=THEME.statuses?.find(status=>status.marker===data.status)?.id??({'⬜':'open','📄':'planned','⏳':'in_work','🔀':'merged','✅':'done','⏸':'waiting','❌':'dropped'}[data.status]??'');
     circle.dataset.priority=data.priority;circle.dataset.reference=data.id;circle.dataset.index=index;circle.dataset.parent=data.parent;
     circle.dataset.taskId=identity(data.id);

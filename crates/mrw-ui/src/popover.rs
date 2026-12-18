@@ -100,7 +100,7 @@ pub fn Popover(
             place(&anchor, &panel);
         }
     };
-    // content that grows or shrinks while the panel is open, such as the text «Mehr dazu»
+    // content that grows or shrinks while the panel is open, such as the text “More”
     // reveals, places the panel anew
     let id = NEXT.with(|n| {
         n.set(n.get() + 1);

@@ -152,10 +152,10 @@ fn pieces(text: &str, links: &Option<Arc<dyn HelpLinks>>, close: Callback<()>) -
         .into_any()
 }
 
-/// The mark of the first block «Mehr dazu» reveals; it takes the focus from the button, which goes.
+/// The mark of the first block “More” reveals; it takes the focus from the button, which goes.
 const CONTINUED: &str = "data-help-continued";
 
-/// A help text as its blocks; `brief` shows the first block and the button «Mehr dazu».
+/// A help text as its blocks; `brief` shows the first block and the button “More”.
 fn help_blocks(text: &str, links: &Option<Arc<dyn HelpLinks>>, close: Callback<()>, brief: bool, more: RwSignal<bool>) -> AnyView {
     let all = blocks(text);
     let expanded = more.get();
@@ -165,7 +165,7 @@ fn help_blocks(text: &str, links: &Option<Arc<dyn HelpLinks>>, close: Callback<(
         .into_iter()
         .enumerate()
         .map(|(index, block)| {
-            // after «Mehr dazu», the second block is where the keyboard goes on reading
+            // after “More”, the second block is where the keyboard goes on reading
             let continued = (brief && expanded && index == 1).then_some("true");
             let focusable = continued.map(|_| "-1");
             match block {

@@ -1,3 +1,4 @@
+import { useText } from './shared-text';
 import { useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type ReactNode, type Ref } from 'react';
 import { PanelLeftClose, PanelLeftOpen, type LucideIcon } from 'lucide-react';
 import { EditorField, type Field } from './shared-editor';
@@ -5,7 +6,7 @@ import { EditorField, type Field } from './shared-editor';
 interface HeaderHandle { update(value: string): void; free(): void }
 interface HeaderModule {
   default(): Promise<unknown>;
-  mount_header(host: HTMLElement, home: string, icon: string, model: string, logout: () => void): HeaderHandle;
+  mount_header(host: HTMLElement, home: string, icon: string, model: string, logout: () => void, language?: string, languageChanged?: (code: string) => void): HeaderHandle;
 }
 const headers = new Map<string, Promise<HeaderModule>>();
 function loadHeader(moduleUrl: string) {
@@ -20,19 +21,20 @@ function loadHeader(moduleUrl: string) {
   return requested;
 }
 
-export function SharedHeader({ moduleUrl, home, icon, model, logout, failed }: {
-  moduleUrl: string; home: string; icon: string; model: unknown; logout: () => void; failed: (error: unknown) => void;
+export function SharedHeader({ moduleUrl, home, icon, model, logout, failed, language, languageChanged }: {
+  moduleUrl: string; home: string; icon: string; model: unknown; logout: () => void; failed: (error: unknown) => void; language?: string; languageChanged?: (code: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const header = useRef<HeaderHandle | null>(null);
   const value = JSON.stringify(model);
-  const latest = useRef({ value, logout, failed });
-  latest.current = { value, logout, failed };
+  const latest = useRef({ value, logout, failed, language, languageChanged });
+  latest.current = { value, logout, failed, language, languageChanged };
   useEffect(() => {
     let mounted = true;
     loadHeader(moduleUrl).then(module => {
       if (mounted && host.current) {
-        header.current = module.mount_header(host.current, home, icon, latest.current.value, () => latest.current.logout());
+        header.current = module.mount_header(host.current, home, icon, latest.current.value, () => latest.current.logout(), latest.current.language,
+          latest.current.languageChanged ? code => latest.current.languageChanged?.(code) : undefined);
       }
     }).catch(error => { if (mounted) latest.current.failed(error); });
     return () => { mounted = false; header.current?.free(); header.current = null; };
@@ -59,6 +61,7 @@ export function Workspace({ navigation, sidebar, sidebarOpen, sidebarLabel, side
   navigation: ReactNode; sidebar: ReactNode; sidebarOpen: boolean; sidebarLabel: string;
   sidebarStatus?: string; toggleSidebar: (open: boolean) => void; heading: ReactNode; messages?: ReactNode; overlays?: ReactNode; children: ReactNode;
 }) {
+  const t = useText();
   const collapse = useRef(toggleSidebar);
   collapse.current = toggleSidebar;
   useEffect(() => {
@@ -70,12 +73,12 @@ export function Workspace({ navigation, sidebar, sidebarOpen, sidebarLabel, side
   return <div className="app-layout" data-workspace-content>{navigation}
     <div className="application app-main" data-sidebar-open={sidebarOpen}>
       <aside className="project-sidebar" aria-label={sidebarLabel} hidden={!sidebarOpen}>
-        <div className="sidebar-heading"><WorkspaceButton label="Collapse sidebar" title="Collapse sidebar" icon={PanelLeftClose} onClick={() => toggleSidebar(false)}/></div>
+        <div className="sidebar-heading"><WorkspaceButton label={t("Collapse sidebar")} title={t("Collapse sidebar")} icon={PanelLeftClose} onClick={() => toggleSidebar(false)}/></div>
         <div className="sidebar-content">{sidebar}</div>
         {sidebarStatus && <footer className="sidebar-footer"><small>{sidebarStatus}</small></footer>}
       </aside>
       <main className="workspace">
-        <header className="workspace-heading">{!sidebarOpen && <WorkspaceButton label="Expand sidebar" title="Expand sidebar" icon={PanelLeftOpen} onClick={() => toggleSidebar(true)}/>}
+        <header className="workspace-heading">{!sidebarOpen && <WorkspaceButton label={t("Expand sidebar")} title={t("Expand sidebar")} icon={PanelLeftOpen} onClick={() => toggleSidebar(true)}/>}
           {heading}
         </header>
         {messages}
@@ -134,9 +137,10 @@ export function WorkspaceSelect({ label, accessibleLabel, value, options, disabl
 export function WorkspaceFilters({ searchLabel, search, onSearch, fields }: {
   searchLabel: string; search: string; onSearch: (value: string) => void; fields: Field[];
 }) {
+  const t = useText();
   return <form className="filters" onSubmit={event => event.preventDefault()}>
     <label>{searchLabel}<input type="search" value={search} onChange={event => onSearch(event.target.value)}/></label>
-    <details><summary>Filters</summary><div className="filter-fields">
+    <details><summary>{t("Filters")}</summary><div className="filter-fields">
       {fields.map(field => <EditorField key={field.label} field={field} disabled={false}/>)}
     </div></details>
   </form>;
@@ -146,6 +150,7 @@ export function Breadcrumbs({ label, reference, root, items, current, parent, on
   label: string; reference: string; root: string; items: Choice[]; current: string | null;
   parent: string | null; onSelect: (id: string | null) => void; onEdit: (id: string) => void; onContext: (id: string, x: number, y: number) => void;
 }) {
+  const t = useText();
   return <nav className="breadcrumbs" aria-label={label} data-reference={reference}>
     <div className="breadcrumb-buttons">
       <WorkspaceButton text={root} onClick={() => onSelect(null)}/>
@@ -153,14 +158,15 @@ export function Breadcrumbs({ label, reference, root, items, current, parent, on
         onContextMenu={event => { event.preventDefault(); onContext(item.id, event.clientX, event.clientY); }}>{item.title}</button>)}
     </div>
     <div className="mobile-hierarchy">
-      <WorkspaceButton text="Up" label="Parent level" disabled={!current} onClick={() => onSelect(parent)}/>
-      <WorkspaceSelect accessibleLabel="Task level" value={current ?? ''} options={[{ id: '', title: root }, ...items]} onChange={id => onSelect(id || null)}/>
+      <WorkspaceButton text={t("Up")} label={t("Parent level")} disabled={!current} onClick={() => onSelect(parent)}/>
+      <WorkspaceSelect accessibleLabel={t("Task level")} value={current ?? ''} options={[{ id: '', title: root }, ...items]} onChange={id => onSelect(id || null)}/>
     </div>
   </nav>;
 }
 
 export function WorkspaceMessage({ text, status, dismiss }: { text: string; status?: boolean; dismiss: () => void }) {
-  return <p className="workspace-message" role={status ? 'status' : 'alert'}>{text}<button type="button" onClick={dismiss}>Dismiss</button></p>;
+  const t = useText();
+  return <p className="workspace-message" role={status ? 'status' : 'alert'}>{text}<button type="button" onClick={dismiss}>{t("Dismiss")}</button></p>;
 }
 
 export function WorkspaceEmpty({ title, description }: { title: string; description: string }) {
@@ -212,6 +218,7 @@ export function ContextFields({ title, disabled, action, fields, children }: {
 export function ContextActions({ label, title, x, y, dismiss, children }: {
   label: string; title: string; x: number; y: number; dismiss: () => void; children: ReactNode;
 }) {
+  const t = useText();
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const node = box.current;
@@ -230,7 +237,7 @@ export function ContextActions({ label, title, x, y, dismiss, children }: {
   return <div className="context-menu" ref={box} role="menu" tabIndex={-1} aria-label={label}
     onKeyDown={event => { if (event.key === 'Escape') dismiss(); }}
     onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node)) dismiss(); }}>
-    <strong>{title}</strong>{children}<button type="button" onClick={dismiss}>Close menu</button>
+    <strong>{title}</strong>{children}<button type="button" onClick={dismiss}>{t("Close menu")}</button>
   </div>;
 }
 
@@ -238,6 +245,7 @@ export function WorkspaceDialog({ title, headingId, description, busy, error, re
   title: string; busy: boolean; error: string; recovery?: { label: string; onClick: () => void };
   headingId?: string; description?: string; submitLabel: string; onSubmit: () => void; onCancel: () => void; children?: ReactNode;
 }) {
+  const t = useText();
   const dialog = useRef<HTMLDialogElement>(null);
   const generatedHeading = useId();
   const heading = headingId ?? generatedHeading;
@@ -249,7 +257,7 @@ export function WorkspaceDialog({ title, headingId, description, busy, error, re
       {description && <p>{description}</p>}
       {error && <p role="alert">{error}{recovery && <WorkspaceButton text={recovery.label} onClick={recovery.onClick} disabled={busy}/>}</p>}
       {children}
-      <footer><button className="primary" disabled={busy}>{submitLabel}</button><WorkspaceButton text="Cancel" onClick={onCancel} disabled={busy}/></footer>
+      <footer><button className="primary" disabled={busy}>{submitLabel}</button><WorkspaceButton text={t("Cancel")} onClick={onCancel} disabled={busy}/></footer>
     </form>
   </dialog>;
 }

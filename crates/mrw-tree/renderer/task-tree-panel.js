@@ -1,6 +1,7 @@
 /** Mounts an interactive drawing and its print representation in a browser application. */
 export function mountTreePanel(container, options) {
   const document = container.ownerDocument;
+  const translate = options.translate ?? (text => text);
   const section = document.createElement('section');
   section.className = 'bubble-view';
   section.setAttribute('aria-label', options.label);
@@ -58,7 +59,14 @@ export function mountTreePanel(container, options) {
       const style = document.createElement('style');
       style.textContent = applicationTreeStyles;
       tree.shadowRoot.append(style);
-      connection = connectOriginalTree(tree, { url, emit: receive });
+      const root = tree.shadowRoot;
+      for (const element of root.querySelectorAll('.tree-document header h1, .tree-document aside h2')) {
+        element.textContent = translate(element.textContent.trim());
+      }
+      for (const element of root.querySelectorAll('#path[aria-label], #svg[aria-label]')) {
+        element.setAttribute('aria-label', translate(element.getAttribute('aria-label')));
+      }
+      connection = connectOriginalTree(tree, { url, emit: receive, translate });
       connection.sync(current);
       report('');
     } catch (failure) {

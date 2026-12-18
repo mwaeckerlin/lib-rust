@@ -604,7 +604,7 @@ pub fn install(save: Save) {
     SAVE.with(|s| s.set(save));
 }
 
-/// Installs the function that loads the view again, for «Erneut versuchen» after a failed load.
+/// Installs the function that loads the view again, for “Try again” after a failed load.
 pub fn install_reload(reload: fn()) {
     RELOAD.with(|r| r.set(reload));
 }
@@ -766,7 +766,7 @@ fn store(change: impl FnOnce(&mut Stored)) {
     });
     if let Some((level, layout, false)) = saved {
         // a choice made outside an edit stands at once; a failed store shows its reason with
-        // «Erneut versuchen» (`SaveNote`)
+        // “Try again” (`SaveNote`)
         send(level, &layout, true, |_| {});
     }
 }
@@ -812,7 +812,7 @@ pub fn local_save(key: &str, level: Level, layout: &Layout) -> Result<(), String
     storage.set_item(key, &document.to_string()).map_err(|_| refused())
 }
 
-/// The line that names a failed load or store of the view, with «Erneut versuchen». It shows
+/// The line that names a failed load or store of the view, with “Try again”. It shows
 /// nothing while every store succeeded.
 #[component]
 pub fn SaveNote() -> impl IntoView {
@@ -837,7 +837,7 @@ pub fn SaveNote() -> impl IntoView {
 /// The choice of the level: three choices, each with its sentence (`ui.level.<code>_text`).
 /// `compact` leaves the sentences out, for a menu. The radio of each level has the id
 /// `<name>-<code>`. `labelled_by` names the id of a heading that labels the choices instead of
-/// the legend «Darstellung», so a page with that heading does not repeat it. Without `on_change`
+/// the legend “Display”, so a page with that heading does not repeat it. Without `on_change`
 /// a choice applies at once through `set_level`.
 ///
 /// Draft mode, for a page that saves the level with its other settings: `value` is the level the
