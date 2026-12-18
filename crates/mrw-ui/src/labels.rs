@@ -36,7 +36,7 @@ fn save((key, text): (String, String)) {
     });
 }
 
-/// A dashboard keeps its label editor mounted while live measurements redraw its cards.
+/// Keeps a label editor mounted while live measurements update its view.
 #[derive(Clone, Copy)]
 pub struct LabelInteraction {
     deferred: StoredValue<bool>,

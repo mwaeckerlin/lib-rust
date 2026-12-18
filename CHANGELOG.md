@@ -21,3 +21,5 @@
 - 2026-12-17 **0.1.6**
     - SmartGuard und VistaPool verwenden dieselben Sitzungsabläufe, Datenbankeinstellungen, Messintervalle und SQL-Funktionen für aufgezeichnete Werte.
     - SmartGuard, VistaPool und ToDo verwenden dieselbe Umsetzung von SQL-Platzhaltern für PostgreSQL.
+- 2026-12-18 **0.1.7**
+    - Berichte können denselben Schutz für bearbeitete Diagrammnamen wie Dashboards verwenden. Der eigene Fokus-Callback des Berichts ist optional.

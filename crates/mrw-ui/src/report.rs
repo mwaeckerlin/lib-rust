@@ -5,13 +5,16 @@ pub fn ReportFrame(
     title: Signal<String>,
     heading: &'static str,
     period: AnyView,
-    on_focus_change: Callback<()>,
+    #[prop(optional)] on_focus_change: Option<Callback<()>>,
     on_pointer_down: Callback<leptos::ev::PointerEvent>,
     on_key_down: Callback<leptos::ev::KeyboardEvent>,
     children: Children,
 ) -> impl IntoView {
+    let focus_changed = move |_| {
+        if let Some(callback) = on_focus_change { callback.run(()); }
+    };
     view! {
-        <section class="report-page" on:focusout=move |_| on_focus_change.run(()) on:focusin=move |_| on_focus_change.run(())
+        <section class="report-page" on:focusout=focus_changed on:focusin=focus_changed
             on:pointerdown=move |event| on_pointer_down.run(event) on:keydown=move |event| on_key_down.run(event)>
             <div class="page-head"><h1 id=heading>{move || title.get()}</h1>{period}</div>
             {children()}
