@@ -9,14 +9,14 @@ Die [Architektur](ARCHITECTURE.md) beschreibt die Aufteilung und die Reihenfolge
 Cargo schreibt die Abhängigkeit ins Manifest der Anwendung und hält die aufgelöste Revision in deren `Cargo.lock` fest.
 
 ```sh
-cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.7
-cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.7
+cargo add -p frontend mrw-ui --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.8
+cargo add -p server mrw-web --git https://github.com/mwaeckerlin/lib-rust.git --tag v0.1.8
 cargo build --locked -p frontend --target wasm32-unknown-unknown
 ```
 
 Die Befehle verwenden die Paketnamen einer Leptos-App mit Axum-Server. `mrw_web::startup::asset` liefert das gemeinsame CSS unter `ui-kit.css`. `mrw_ui::STYLE` enthält denselben Inhalt.
 
-`mrw-web` bietet die Cargo-Features `oidc` für OpenID Connect und `recording` für den SQL-Speicher. Die Startseite, WebSockets und Sitzungen sind ohne diese Features verfügbar.
+`mrw-web` bietet die Cargo-Features `oidc` für OpenID Connect, `recording` für den SQL-Speicher und `markdown` für CommonMark-Hilfsfunktionen. Die Startseite, WebSockets und Sitzungen sind ohne diese Features verfügbar.
 
 ## Bauen und testen
 

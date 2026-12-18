@@ -180,6 +180,26 @@ export function ViewPane({ hidden, host, children }: { hidden: boolean; host?: R
   return <div className={host ? 'view-pane' : undefined} ref={host} hidden={hidden}>{children}</div>;
 }
 
+export function MountedViewPane<State>({ hidden, identity, mount, readState }: {
+  hidden: boolean;
+  identity: string;
+  mount: (host: HTMLDivElement) => { update: (state: State) => void; dispose: () => void };
+  readState: () => State;
+}) {
+  const host = useRef<HTMLDivElement>(null);
+  const panel = useRef<ReturnType<typeof mount> | null>(null);
+  const latestMount = useRef(mount);
+  latestMount.current = mount;
+  useEffect(() => {
+    if (!host.current) return;
+    const current = latestMount.current(host.current);
+    panel.current = current;
+    return () => { current.dispose(); panel.current = null; };
+  }, [identity]);
+  useEffect(() => { panel.current?.update(readState()); }, [identity, readState]);
+  return <ViewPane host={host} hidden={hidden}/>;
+}
+
 export function ContextFields({ title, disabled, action, fields, children }: {
   title: string; disabled: boolean; action: ComponentProps<typeof WorkspaceButton>; fields: Field[]; children?: ReactNode;
 }) {

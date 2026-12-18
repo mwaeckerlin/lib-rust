@@ -1,8 +1,11 @@
 //! Operating settings shared by applications with editable runtime configuration.
 
-use crate::config::parse_duration;
+use crate::config::{SettingsError, parse_duration};
 use serde::Serialize;
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use std::fmt::{Debug, Display};
+use std::future::Future;
 use std::time::Duration;
 
 pub const SESSION_TIMEOUT_BOUNDS: Bounds = Bounds {
@@ -48,6 +51,7 @@ const DAY: u64 = 24 * 60 * MINUTE;
 const RETENTION: Kind = Kind::Retention(Bounds { min_ms: DAY, max_ms: 1000 * 365 * DAY, min: "1d", max: "1000y" });
 
 pub const POLL_INTERVAL: Bounds = Bounds { min_ms: SECOND, max_ms: DAY, min: "1s", max: "1d" };
+pub const DEVICE_TIMEOUT: Bounds = Bounds { min_ms: SECOND, max_ms: 5 * MINUTE, min: "1s", max: "5m" };
 pub const RECORDER_INTERVAL: Field = Field { name: "RECORDER_INTERVAL", kind: Kind::Duration(POLL_INTERVAL), default: "60s" };
 pub const RECORDER_KEEPALIVE: Field = Field {
     name: "RECORDER_KEEPALIVE",
@@ -203,6 +207,20 @@ pub enum Source {
     Default,
 }
 
+pub fn find_field<'a>(fields: &'a [Field], name: &str) -> Option<&'a Field> {
+    fields.iter().find(|field| field.name == name)
+}
+
+pub fn variables_from_lookup(fields: &[Field], get: &impl Fn(&str) -> Option<String>) -> BTreeMap<String, String> {
+    fields.iter().filter_map(|field| get(field.name).map(|value| (field.name.to_owned(), value))).collect()
+}
+
+#[cfg(feature = "recording")]
+pub fn recording_timing(interval: Duration, keepalive: Duration) -> mrw_time::sampling::Timing {
+    let seconds = |duration| mrw_time::duration_seconds(duration).max(1);
+    mrw_time::sampling::Timing { interval: seconds(interval), keepalive: seconds(keepalive) }
+}
+
 /// The text in effect for a field and its source: the dialog, then the variable, then the default.
 pub fn effective<'a>(field: &'a Field, variables: &'a BTreeMap<String, String>, dialog: &'a BTreeMap<String, String>) -> (&'a str, Source) {
     if let Some(value) = dialog.get(field.name) {
@@ -214,6 +232,53 @@ pub fn effective<'a>(field: &'a Field, variables: &'a BTreeMap<String, String>, 
     }
 }
 
+pub fn field_values(fields: &[Field], variables: &BTreeMap<String, String>, dialog: &BTreeMap<String, String>) -> Value {
+    Value::Array(fields.iter().map(|field| {
+        let (value, source) = effective(field, variables, dialog);
+        json!({
+            "name": field.name,
+            "kind": field.kind,
+            "default": field.default,
+            "variable": variables.get(field.name),
+            "dialog": dialog.get(field.name),
+            "value": value,
+            "source": source,
+        })
+    }).collect())
+}
+
+pub fn dialog_view(
+    fields: &[Field],
+    variables: &BTreeMap<String, String>,
+    dialog: &BTreeMap<String, String>,
+    reason: Option<&str>,
+    may_configure: bool,
+) -> Value {
+    json!({ "enabled": reason.is_none(), "reason": reason, "may_configure": may_configure, "fields": field_values(fields, variables, dialog) })
+}
+
+/// Applies valid saved settings after the environment has been checked at startup.
+pub async fn initialize_dialog<E: Display, Applied: Debug>(
+    enabled: bool,
+    read: Option<impl Future<Output = Result<BTreeMap<String, String>, E>>>,
+    validated: impl FnOnce(BTreeMap<String, String>) -> (BTreeMap<String, String>, Vec<(String, String, String)>),
+    apply: impl FnOnce(BTreeMap<String, String>) -> Result<Applied, SettingsError>,
+) -> Result<(), String> {
+    if !enabled {
+        tracing::info!("SETTINGS_DIALOG is off: only the variables apply");
+        return Ok(());
+    }
+    if let Some(read) = read {
+        let (dialog, dropped) = validated(read.await.map_err(|error| error.to_string())?);
+        for (setting, value, reason) in dropped {
+            tracing::warn!(%setting, %value, %reason, "a stored value of the settings dialog is ignored");
+        }
+        let operating = apply(dialog).map_err(|error| error.0)?;
+        tracing::info!(?operating, "operating settings with the values of the settings dialog");
+    }
+    Ok(())
+}
+
 /// Keeps valid stored values and reports the fields rejected by individual or combined validation.
 pub fn usable_dialog(
     fields: &[Field],
@@ -221,7 +286,7 @@ pub fn usable_dialog(
     resolve: impl Fn(&BTreeMap<String, String>) -> Result<(), OperatingError>,
 ) -> (BTreeMap<String, String>, Vec<(String, String, String)>) {
     let mut dropped = Vec::new();
-    dialog.retain(|name, value| match fields.iter().find(|field| field.name == name).map(|field| parse(field, value)) {
+    dialog.retain(|name, value| match find_field(fields, name).map(|field| parse(field, value)) {
         Some(Ok(_)) => true,
         Some(Err(error)) => {
             dropped.push((name.clone(), value.clone(), error.to_string()));
@@ -256,6 +321,34 @@ pub fn parse_fields(
     }).collect()
 }
 
+pub fn duration_of(fields: &BTreeMap<&str, Parsed>, name: &str) -> Duration {
+    match fields[name] {
+        Parsed::Duration(duration) => duration,
+        _ => unreachable!("{name} is a duration"),
+    }
+}
+
+pub fn retention_of(fields: &BTreeMap<&str, Parsed>, name: &str) -> Option<Duration> {
+    match fields[name] {
+        Parsed::Retention(retention) => retention,
+        _ => unreachable!("{name} is a retention"),
+    }
+}
+
+pub fn limit_of(fields: &BTreeMap<&str, Parsed>, name: &str) -> Option<Duration> {
+    match fields[name] {
+        Parsed::Limit(limit) => limit,
+        _ => unreachable!("{name} is a limit"),
+    }
+}
+
+pub fn count_of(fields: &BTreeMap<&str, Parsed>, name: &str) -> usize {
+    match fields[name] {
+        Parsed::Count(count) => count,
+        _ => unreachable!("{name} is a count"),
+    }
+}
+
 /// When both session limits are set, the absolute duration must cover the idle duration.
 pub fn check_session_limits(
     idle: Option<Duration>,
@@ -266,7 +359,7 @@ pub fn check_session_limits(
 ) -> Result<(), OperatingError> {
     if let (Some(idle), Some(absolute)) = (idle, absolute) {
         if absolute < idle {
-            let find = |name| fields.iter().find(|field| field.name == name).expect("session limits have field definitions");
+            let find = |name| find_field(fields, name).expect("session limits have field definitions");
             let max_age = find("SESSION_MAX_AGE");
             let idle = effective(find("SESSION_IDLE_TIMEOUT"), variables, dialog).0;
             let value = effective(max_age, variables, dialog).0;

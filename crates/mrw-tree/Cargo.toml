@@ -11,6 +11,7 @@ publish = false
 base64 = "0.22"
 harfrust = "0.16"
 libm = "0.2"
+mrw-assets = { path = "../mrw-assets" }
 mrw-time = { path = "../mrw-time" }
 read-fonts = "0.47"
 serde.workspace = true

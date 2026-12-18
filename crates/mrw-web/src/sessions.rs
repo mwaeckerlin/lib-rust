@@ -1,6 +1,7 @@
 use crate::secrets::random_token;
 use std::collections::{HashMap, VecDeque};
 use std::convert::Infallible;
+use std::hash::Hash;
 use std::num::NonZeroU32;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -111,6 +112,26 @@ impl<T: Clone, R: Copy> MemorySessions<T, R> {
 
     pub fn count(&self) -> usize {
         self.state.lock().expect("session lock").entries.len()
+    }
+}
+
+/// Counts all requests in a fixed-duration window starting with each key's first request.
+pub struct FixedWindowRateLimit<K> {
+    requests: HashMap<K, (Instant, usize)>,
+    window: Duration,
+}
+
+impl<K: Eq + Hash> FixedWindowRateLimit<K> {
+    pub fn new(window: Duration) -> Self {
+        Self { requests: HashMap::new(), window }
+    }
+
+    pub fn attempt(&mut self, key: K, limit: usize) -> bool {
+        let now = Instant::now();
+        self.requests.retain(|_, (start, _)| now.duration_since(*start) < self.window);
+        let (_, count) = self.requests.entry(key).or_insert((now, 0));
+        *count += 1;
+        *count <= limit
     }
 }
 

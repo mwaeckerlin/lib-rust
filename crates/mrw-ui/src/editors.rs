@@ -2,10 +2,144 @@
 //! validates the draft, writes the value and supplies the result.
 
 use crate::help::{HelpCaption, attach_help};
+use crate::feedback::WriteRefusal;
 use crate::popover::Popover;
-use crate::text::t;
+use crate::text::{t, tf};
 use leptos::prelude::*;
+use serde_json::Value;
 use wasm_bindgen::JsCast;
+
+/// Feedback and confirmation state for a value that is validated before being sent to a device.
+pub struct WriteFlow<R, O> {
+    pending: RwSignal<Option<Value>>,
+    pub refusal: RwSignal<Option<R>>,
+    pub busy: RwSignal<bool>,
+    pub outcome: RwSignal<Option<O>>,
+}
+
+impl<R, O> Copy for WriteFlow<R, O> {}
+
+impl<R, O> Clone for WriteFlow<R, O> {
+    fn clone(&self) -> Self { *self }
+}
+
+impl<R: Send + Sync + 'static, O: Send + Sync + 'static> Default for WriteFlow<R, O> {
+    fn default() -> Self {
+        Self {
+            pending: RwSignal::new(None),
+            refusal: RwSignal::new(None),
+            busy: RwSignal::new(false),
+            outcome: RwSignal::new(None),
+        }
+    }
+}
+
+impl<R: Send + Sync + 'static, O: Send + Sync + 'static> WriteFlow<R, O> {
+    pub fn prepare(self, validate: impl FnOnce() -> Result<Value, R>) {
+        self.outcome.set(None);
+        match validate() {
+            Ok(value) => {
+                self.refusal.set(None);
+                self.pending.set(Some(value));
+            }
+            Err(refusal) => {
+                self.pending.set(None);
+                self.refusal.set(Some(refusal));
+            }
+        }
+    }
+
+    pub fn begin(self) -> Option<Value> {
+        let value = self.pending.get_untracked()?;
+        self.pending.set(None);
+        self.busy.set(true);
+        Some(value)
+    }
+
+    pub fn finish(self, outcome: O) {
+        let _ = self.outcome.try_set(Some(outcome));
+        let _ = self.busy.try_set(false);
+    }
+
+    pub fn cancel(self) { self.pending.set(None); }
+
+    pub fn dismiss(self) {
+        self.refusal.set(None);
+        self.outcome.set(None);
+    }
+
+    pub fn feedback_visible(self) -> Signal<bool> {
+        Signal::derive(move || self.refusal.with(Option::is_some) || self.outcome.with(Option::is_some))
+    }
+
+    pub fn feedback(
+        self,
+        refusal_text: impl Fn(&R) -> String + Send + Sync + 'static,
+        result_view: impl Fn(O) -> AnyView + Send + Sync + 'static,
+    ) -> ViewFn
+    where
+        R: Clone,
+        O: Clone,
+    {
+        let refusal_text = Callback::new(move |refusal: R| refusal_text(&refusal));
+        let result_view = Callback::new(result_view);
+        ViewFn::from(move || view! {
+            {move || self.refusal.get().map(|refusal| view! { <WriteRefusal text=refusal_text.run(refusal) /> })}
+            {move || self.outcome.get().map(|result| result_view.run(result))}
+        })
+    }
+
+    pub fn question(
+        self,
+        name: Signal<String>,
+        from: impl Fn() -> String + Send + Sync + 'static,
+        to: impl Fn(&Value) -> String + Send + Sync + 'static,
+    ) -> Signal<Option<String>> {
+        Signal::derive(move || self.pending.with(|pending| pending.as_ref().map(|value| {
+            tf("edit.confirm_question", &[("name", name.get()), ("from", from()), ("to", to(value))])
+        })))
+    }
+}
+
+pub fn write_feedback_needs_dismissal<R, O>(
+    refusal: RwSignal<Option<R>>,
+    outcome: RwSignal<Option<O>>,
+    keep_result: impl Fn(&O) -> bool + Send + Sync + 'static,
+) -> Signal<bool>
+where
+    R: Send + Sync + 'static,
+    O: Send + Sync + 'static,
+{
+    Signal::derive(move || refusal.with(Option::is_some)
+        || outcome.with(|result| result.as_ref().is_some_and(&keep_result)))
+}
+
+pub(crate) fn toggle_editor(open: RwSignal<bool>, engaged: RwSignal<bool>) {
+    if !(open.get_untracked() && engaged.get_untracked()) {
+        open.update(|open| *open = !*open);
+    }
+}
+
+/// Highlight a linked item and focus its field, opening its editor if necessary.
+pub fn reveal(element_id: String) {
+    request_animation_frame(move || {
+        let Some(document) = web_sys::window().and_then(|w| w.document()) else { return };
+        let Some(row) = document.get_element_by_id(&element_id) else { return };
+        row.scroll_into_view();
+        let _ = row.set_attribute("data-revealed", "true");
+        let find = |selector| row.query_selector(selector).ok().flatten().and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok());
+        match (find(".editor input, .editor select"), find("button[data-action=\"edit\"]")) {
+            (Some(field), _) => {
+                let _ = field.focus();
+            }
+            (None, Some(edit)) if edit.get_attribute("aria-expanded").as_deref() != Some("true") => edit.click(),
+            _ => {}
+        }
+        gloo_timers::callback::Timeout::new(2000, move || {
+            let _ = row.remove_attribute("data-revealed");
+        }).forget();
+    });
+}
 
 pub fn text_control(id: String, value: String, editable: bool, set: impl Fn(String) + 'static) -> AnyView {
     view! { <input id=id type="text" prop:value=value disabled=!editable on:input=move |ev| set(event_target_value(&ev)) /> }.into_any()

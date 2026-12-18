@@ -168,7 +168,7 @@ fn list<'a>(value: &'a Json, key: &str) -> Result<&'a [Json]> {
 /// A `#RRGGBB` colour of the workflow; it enters SVG attributes and styles as written.
 fn colour(value: &Json, key: &str) -> Result<String> {
     let text = string(value, key)?;
-    if text.len() == 7 && text.starts_with('#') && text[1..].bytes().all(|byte| byte.is_ascii_hexdigit()) { Ok(text) } else { Err(format!("The workflow {key} {text:?} is no #RRGGBB colour.").into()) }
+    if mrw_assets::color::parse_hex_rgb(&text).is_some() { Ok(text) } else { Err(format!("The workflow {key} {text:?} is no #RRGGBB colour.").into()) }
 }
 
 fn string(value: &Json, key: &str) -> Result<String> {

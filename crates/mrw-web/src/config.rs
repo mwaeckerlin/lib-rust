@@ -33,12 +33,47 @@ pub fn normalize_base_path(text: &str) -> Option<String> {
     }
 }
 
+pub fn base_path_setting(value: Option<String>, example: &str) -> Result<String, SettingsError> {
+    let text = value.unwrap_or_else(|| "/".into());
+    normalize_base_path(&text).ok_or_else(|| {
+        SettingsError(format!("BASE_PATH={text} is no path prefix; write it like {example} with letters, digits, - . _ ~"))
+    })
+}
+
+pub fn normalize_public_url(text: String) -> String {
+    text.trim().trim_end_matches('/').to_owned()
+}
+
+pub fn validate_public_url(url: Option<&str>) -> Result<(), SettingsError> {
+    if let Some(url) = url {
+        let scheme_ok = url.starts_with("http://") || url.starts_with("https://");
+        let rest = url.split_once("://").map(|(_, rest)| rest).unwrap_or_default();
+        if !scheme_ok || rest.is_empty() || rest.contains('/') {
+            return Err(SettingsError(
+                "PUBLIC_URL must be the origin the browser uses, like https://swarm-01, without a path; the path is BASE_PATH".into(),
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub fn parse_bool(text: &str) -> Option<bool> {
     match text.trim().to_ascii_lowercase().as_str() {
         "true" | "1" | "yes" | "on" => Some(true),
         "false" | "0" | "no" | "off" => Some(false),
         _ => None,
     }
+}
+
+pub fn boolean_setting(name: &str, value: Option<String>, default: bool) -> Result<bool, SettingsError> {
+    match value {
+        None => Ok(default),
+        Some(text) => parse_bool(&text).ok_or_else(|| SettingsError(format!("{name}={text} is neither true nor false"))),
+    }
+}
+
+pub fn parse_port(text: &str) -> Option<u16> {
+    text.trim().parse::<u16>().ok().filter(|port| *port != 0)
 }
 
 pub fn parse_duration(text: &str) -> Option<Duration> {

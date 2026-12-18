@@ -38,7 +38,60 @@ pub struct BrowserOidc {
     login_url: String,
 }
 
+/// Determines which failed sign-outs leave the current session open.
+pub enum LogoutFailure {
+    Report,
+    ReportWithIdentityProvider,
+}
+
+pub fn logout_action<F>(
+    policy: LogoutFailure,
+    generation: fn() -> u64,
+    is_current: fn(u64) -> bool,
+    request: fn() -> F,
+    clear_session: fn(),
+    browser: fn() -> BrowserOidc,
+) -> (leptos::prelude::Callback<()>, leptos::prelude::RwSignal<Option<crate::request::Failure>>)
+where
+    F: std::future::Future<Output = Result<(), crate::request::Failure>> + 'static,
+{
+    use crate::session::{oidc, set_login_reason};
+    use leptos::prelude::*;
+
+    let failure = RwSignal::new(None);
+    let action = Callback::new(move |()| {
+        let Some(pending) = PendingLogout::begin() else { return };
+        let identity_provider = oidc();
+        let generation = generation();
+        let report_failure = matches!(policy, LogoutFailure::Report) || identity_provider;
+        let read_mode_again = matches!(policy, LogoutFailure::Report);
+        failure.set(None);
+        leptos::task::spawn_local(async move {
+            let _pending = pending;
+            let result = request().await;
+            if !is_current(generation) {
+                return;
+            }
+            if let Err(error) = result && report_failure && !error.session_ended() {
+                let _ = failure.try_set(Some(error));
+                return;
+            }
+            set_login_reason(None);
+            clear_session();
+            let sign_in = if read_mode_again { oidc() } else { identity_provider };
+            if sign_in && !browser().after_logout() {
+                set_login_reason(Some("oidc_session".into()));
+            }
+        });
+    });
+    (action, failure)
+}
+
 impl BrowserOidc {
+    pub fn for_app(namespace: &'static str) -> Self {
+        Self::new(namespace, crate::session::base(), crate::session::url("auth/login"))
+    }
+
     pub fn new(namespace: &'static str, base: String, login_url: String) -> Self {
         Self { namespace, base, login_url }
     }
@@ -78,6 +131,28 @@ impl BrowserOidc {
         let Some(window) = web_sys::window() else { return false };
         self.remember_destination(&window);
         window.location().replace(&self.login_url).is_ok()
+    }
+
+    /// Retries a failed OpenID Connect sign-in, or asks the application to read the auth mode again.
+    pub fn retry(&self, read_auth_mode: Option<fn()>) {
+        crate::session::set_login_reason(None);
+        if let Some(read) = read_auth_mode.filter(|_| crate::session::auth_mode().is_none()) {
+            read();
+        } else if !self.start() {
+            crate::session::set_login_reason(Some("oidc_session".into()));
+        }
+    }
+
+    /// Returns true while the browser redirects to the identity provider.
+    pub fn continue_sign_in(&self, landing: Landing) -> bool {
+        if let Some(error) = landing.failure {
+            crate::session::set_login_reason(Some(error));
+        } else if landing.completed || !self.start() {
+            crate::session::set_login_reason(Some("oidc_session".into()));
+        } else {
+            return true;
+        }
+        false
     }
 
     /// Start sign-in at the home page after the application has ended its own session.

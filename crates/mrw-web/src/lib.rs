@@ -1,15 +1,21 @@
 //! Read-only WebSocket transport for application live views.
 
 pub mod config;
+pub mod cookies;
 pub mod database;
 pub mod documentation;
+pub mod error;
+#[cfg(feature = "markdown")]
+pub mod markdown;
 pub mod operating;
 #[cfg(feature = "oidc")]
 pub mod oidc;
 #[cfg(feature = "recording")]
 pub mod recorder;
+pub mod response;
 pub mod secrets;
 pub mod sessions;
+pub mod shutdown;
 pub mod startup;
 
 use axum::extract::{WebSocketUpgrade, ws::{Message, WebSocket}};
@@ -127,7 +133,8 @@ pub fn configure_upgrade(upgrade: WebSocketUpgrade, protocol: &'static str) -> W
     upgrade.protocols([protocol]).max_frame_size(256).max_message_size(256)
 }
 
-async fn send(socket: &mut WebSocket, message: Message) -> bool {
+/// Sends a frame within the live connection's write timeout.
+pub async fn send_message(socket: &mut WebSocket, message: Message) -> bool {
     tokio::time::timeout(SEND_TIMEOUT, socket.send(message)).await.is_ok_and(|result| result.is_ok())
 }
 
@@ -143,7 +150,7 @@ pub async fn serve<T: Send + Sync>(
         if !valid() { return; }
         let text = payload(&updates.borrow_and_update());
         if let Some(text) = text {
-            if !send(&mut socket, Message::Text(text.into())).await { return; }
+            if !send_message(&mut socket, Message::Text(text.into())).await { return; }
         }
         loop {
             tokio::select! {
@@ -153,7 +160,7 @@ pub async fn serve<T: Send + Sync>(
                 }
                 message = socket.recv() => if !matches!(message, Some(Ok(Message::Ping(_) | Message::Pong(_)))) { return; },
                 _ = keepalive.tick() => {
-                    if !valid() || !send(&mut socket, Message::Ping(Default::default())).await { return; }
+                    if !valid() || !send_message(&mut socket, Message::Ping(Default::default())).await { return; }
                 }
             }
         }

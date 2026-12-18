@@ -191,7 +191,7 @@ pub fn LoginIntroduction(children: Children) -> impl IntoView {
 
 #[component]
 pub fn OidcStatus(
-    pending: Signal<String>,
+    #[prop(default = Signal::derive(|| t("app.starting")))] pending: Signal<String>,
     reason: Signal<Option<(String, String)>>,
     on_retry: Callback<()>,
 ) -> impl IntoView {
@@ -209,7 +209,11 @@ pub fn OidcStatus(
 }
 
 #[component]
-pub fn NotFound(title: Signal<String>, label: Signal<String>, home: String) -> impl IntoView {
+pub fn NotFound(
+    #[prop(default = Signal::derive(|| t("notfound.title")))] title: Signal<String>,
+    #[prop(default = Signal::derive(|| t("nav.overview")))] label: Signal<String>,
+    home: String,
+) -> impl IntoView {
     view! {
         <section>
             <h1>{move || title.get()}</h1>
@@ -304,6 +308,19 @@ pub fn login_reason(
         let text = local_text(&format!("reason.{code}")).unwrap_or_else(|| failure_text(&code));
         (code, text)
     }))
+}
+
+pub fn session_reason(
+    translated: fn(&str) -> bool,
+    describe: fn(&crate::request::Failure) -> String,
+) -> Signal<Option<(String, String)>> {
+    login_reason(
+        crate::session::login_reason,
+        move |key| translated(key).then(|| t(key)),
+        move |code| describe(&crate::request::ErrorBody {
+            code: code.to_owned(), message: String::new(), params: serde_json::Value::Null,
+        }.into()),
+    )
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -423,6 +440,23 @@ pub fn LoadingMessage(text: Signal<String>) -> impl IntoView {
     view! { <p class="message info" role="status">{move || text.get()}</p> }
 }
 
+/// Renders the loading, error or successful result of a page request.
+pub fn request_view<T>(
+    answer: RwSignal<Option<Result<T, crate::request::Failure>>>,
+    loading_key: &'static str,
+    failure: impl Fn(crate::request::Failure) -> AnyView,
+    content: impl Fn(T) -> AnyView,
+) -> impl Fn() -> AnyView
+where
+    T: Clone + Send + Sync + 'static,
+{
+    move || match answer.get() {
+        None => view! { <LoadingMessage text=Signal::derive(move || t(loading_key)) /> }.into_any(),
+        Some(Err(error)) => failure(error),
+        Some(Ok(result)) => content(result),
+    }
+}
+
 #[derive(Clone, Copy, Default)]
 pub enum NoticeKind {
     #[default]
@@ -478,6 +512,24 @@ pub fn ChangeLogFilters(children: Children) -> impl IntoView {
     view! { <div class="filters">{children()}</div> }
 }
 
+pub fn change_log_heading(links: std::sync::Arc<dyn crate::help::HelpLinks>) -> AnyView {
+    let title = Signal::derive(|| t("changes.title"));
+    let brief = Signal::derive(|| crate::view::level() == crate::view::Level::Beginner);
+    view! {
+        <crate::help::Help name=title text=Signal::derive(|| t("changes.intro")) links=links brief=brief
+            caption=Some(crate::help::heading_caption(title)) />
+    }.into_any()
+}
+
+pub fn change_log_columns(subject: &[(&'static str, &'static str)]) -> Vec<(&'static str, &'static str)> {
+    [("col-time", "changes.time")].into_iter().chain(subject.iter().copied())
+        .chain([("col-change", "changes.change"), ("col-user", "changes.user")]).collect()
+}
+
+pub fn problem_columns(subject: &[(&'static str, &'static str)], time: &'static str) -> Vec<(&'static str, &'static str)> {
+    subject.iter().copied().chain([("col-message", "errors.message"), ("col-time", time)]).collect()
+}
+
 #[component]
 pub fn UnreadProblems(text: String) -> impl IntoView {
     view! { <p class="message info" data-errors="unread">{text}</p> }
@@ -523,6 +575,28 @@ pub fn ApplicationLayout(header: ViewFn, children: Children) -> impl IntoView {
             {header.run()}
             <main id="main" class="app-main">{children()}</main>
         </div>
+    }
+}
+
+#[component]
+pub fn ApplicationShell(
+    opening: Signal<bool>,
+    signed_in: Signal<bool>,
+    use_identity_provider: Signal<bool>,
+    identity_provider: ViewFn,
+    login: ViewFn,
+    header: ViewFn,
+    routes: ViewFn,
+) -> impl IntoView {
+    move || {
+        if opening.get() {
+            return ().into_any();
+        }
+        if !signed_in.get() {
+            return if use_identity_provider.get() { identity_provider.run() } else { login.run() };
+        }
+        let routes = routes.clone();
+        view! { <ApplicationLayout header=header.clone()>{routes.run()}</ApplicationLayout> }.into_any()
     }
 }
 

@@ -1,3 +1,4 @@
+use crate::text::{t, tf};
 use leptos::ev::MouseEvent;
 use leptos::prelude::*;
 use std::time::Duration;
@@ -12,13 +13,33 @@ pub fn WriteOutcome(confirmed: bool, text: String, #[prop(optional_no_strip)] au
     }
 }
 
+/// The result of reading a value back after a successful write.
+pub enum ReadBack {
+    Confirmed(String),
+    Differs(String),
+    Failed(Option<String>),
+}
+
+#[component]
+pub fn WriteReadBack(result: ReadBack, #[prop(optional_no_strip)] audit: Option<String>) -> impl IntoView {
+    let confirmed = matches!(&result, ReadBack::Confirmed(_));
+    let text = match result {
+        ReadBack::Confirmed(value) => tf("edit.confirmed", &[("value", value)]),
+        ReadBack::Differs(value) => tf("edit.differs", &[("value", value)]),
+        ReadBack::Failed(Some(reason)) => tf("edit.readback_failed", &[("reason", reason)]),
+        ReadBack::Failed(None) => t("edit.readback_failed_plain"),
+    };
+    view! { <WriteOutcome confirmed=confirmed text=text audit=audit /> }
+}
+
 #[component]
 pub fn WriteRefusal(text: String) -> impl IntoView {
     view! { <p class="message error" role="alert">{text}</p> }
 }
 
 #[component]
-pub fn ReadingTime(at: f64, label: Signal<String>) -> impl IntoView {
+pub fn ReadingTime(at: f64, #[prop(optional)] label: Option<Signal<String>>) -> impl IntoView {
+    let label = label.unwrap_or_else(|| Signal::derive(move || tf("value.last_read", &[("time", crate::format::date_time(at))])));
     let iso: String = js_sys::Date::new(&JsValue::from_f64(at * 1000.0)).to_iso_string().into();
     view! { <time class="read-at" datetime=iso>{move || label.get()}</time> }
 }
@@ -53,6 +74,20 @@ pub fn ReadingValue(
     view! {
         {diagnostic}
         <span class="reading" class:diagnosed=diagnosed data-state=state>{children()}</span>
+    }
+}
+
+#[component]
+pub fn StaleReadingValue(
+    at: f64,
+    #[prop(optional_no_strip)] diagnostic: Option<AnyView>,
+    children: Children,
+) -> impl IntoView {
+    let diagnosed = diagnostic.is_some();
+    view! {
+        <ReadingValue state="stale" diagnostic=diagnostic>{children()}</ReadingValue>
+        <ReadingTime at=at />
+        {diagnosed.then(|| view! { <ReadingAge at=at label=Callback::new(crate::format::age_text) /> })}
     }
 }
 

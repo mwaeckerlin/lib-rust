@@ -88,12 +88,6 @@ struct PalettePriority {
     border_width: f64,
 }
 
-fn hex_color(value: &str) -> Option<u32> {
-    let rgb = value.strip_prefix('#')?;
-    (rgb.len() == 6 && rgb.bytes().all(|byte| byte.is_ascii_hexdigit()))
-        .then(|| u32::from_str_radix(rgb, 16).ok()).flatten()
-}
-
 fn foreground(color: u32) -> &'static str {
     let luminance = [(16, 0.2126), (8, 0.7152), (0, 0.0722)].into_iter().map(|(shift, weight)| {
         let value = f64::from((color >> shift) & 255) / 255.0;
@@ -109,10 +103,10 @@ fn selector_key(value: &str) -> bool {
 
 impl Palette {
     fn stylesheet(&self) -> String {
-        let border = hex_color(&self.border_color).map_or("var(--line)", |_| self.border_color.as_str());
+        let border = mrw_assets::color::parse_hex_rgb(&self.border_color).map_or("var(--line)", |_| self.border_color.as_str());
         let mut css = format!("[data-item-style]{{--item-fill:var(--surface);--item-ink:var(--text);--item-border:{border};--item-border-width:.05625rem}}");
         for status in &self.statuses {
-            if let Some(color) = hex_color(&status.color).filter(|_| selector_key(&status.id)) {
+            if let Some(color) = mrw_assets::color::parse_hex_rgb(&status.color).filter(|_| selector_key(&status.id)) {
                 let _ = write!(css, "[data-item-style][data-status=\"{}\"]{{--item-fill:{};--item-ink:{}}}", status.id, status.color, foreground(color));
             }
         }

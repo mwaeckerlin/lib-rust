@@ -41,6 +41,11 @@ pub(crate) fn escape(value: &str) -> String {
     value.replace('&', "&amp;").replace('"', "&quot;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
+/// Escapes a value for insertion into a quoted HTML attribute.
+pub fn escape_attribute(value: &str) -> String {
+    escape(value).replace('\'', "&#39;")
+}
+
 #[cfg(test)]
 mod tests {
     use super::asset;

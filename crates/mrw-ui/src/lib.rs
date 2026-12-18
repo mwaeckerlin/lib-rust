@@ -36,18 +36,21 @@ pub mod popover;
 pub mod preferences;
 pub mod reading;
 pub mod report;
+pub mod request;
+pub mod session;
 pub mod startup;
 pub mod system;
 pub mod summary;
 pub mod text;
 pub mod view;
 
-/// The stylesheet of the kit; an application links it before its own (README.md).
+/// The stylesheet shared by the application interfaces.
 pub use mrw_assets::STYLE;
 
 /// Existing application keys used by the common device pages and dashboard components.
 pub const DEVICE_KEYS: &[&str] = &[
-    "app.starting", "changes.time", "changes.user", "edit.cancel", "edit.confirm", "edit.save", "edit.writing",
+    "app.starting", "changes.time", "changes.user", "edit.cancel", "edit.confirm", "edit.confirm_question",
+    "edit.confirmed", "edit.differs", "edit.readback_failed", "edit.readback_failed_plain", "edit.save", "edit.writing",
     "energy.date", "energy.from", "energy.next", "energy.previous", "energy.span_range", "energy.to",
     "energy.total", "error.details", "nav.changes", "nav.errors", "nav.system", "operating.title",
     "overview.maximum", "overview.minimum", "range.day", "range.month", "range.title",
@@ -189,6 +192,8 @@ mod tests {
         ("preferences.rs", include_str!("preferences.rs")),
         ("reading.rs", include_str!("reading.rs")),
         ("report.rs", include_str!("report.rs")),
+        ("request.rs", include_str!("request.rs")),
+        ("session.rs", include_str!("session.rs")),
         ("summary.rs", include_str!("summary.rs")),
         ("system.rs", include_str!("system.rs")),
         ("text.rs", include_str!("text.rs")),

@@ -1,5 +1,6 @@
 //! Browser assets compiled into any application that serves the shared interface.
 
+pub mod color;
 pub mod text;
 
 /// Theme and component styles for the shared interface.

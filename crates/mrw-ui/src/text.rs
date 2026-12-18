@@ -14,6 +14,13 @@ pub struct Language {
     pub name: &'static str,
 }
 
+pub const LANGUAGES_CH: [Language; 4] = [
+    Language { code: "de", locale: "de-CH", name: "Deutsch" },
+    Language { code: "fr", locale: "fr-CH", name: "Français" },
+    Language { code: "it", locale: "it-CH", name: "Italiano" },
+    Language { code: "en", locale: "en-GB", name: "English" },
+];
+
 /// Looks up `key` in the dictionary of the language `code` and fills its `{name}` placeholders.
 pub type Translate = fn(code: &str, key: &str, args: &[(&str, String)]) -> String;
 

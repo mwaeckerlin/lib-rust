@@ -1,10 +1,12 @@
 //! Sign-in through OpenID Connect: authorization code flow with PKCE, state bound to the
 //! browser by a cookie, nonce, and the ID token checked against the issuer's JWKS.
 
+use crate::config::SettingsError;
 use crate::secrets::{random_token, read_secret};
-use jsonwebtoken::jwk::JwkSet;
-use jsonwebtoken::{Algorithm, DecodingKey, Validation, decode, decode_header};
-use serde::Deserialize;
+use jsonwebtoken::jwk::Jwk;
+use jsonwebtoken::{DecodingKey, Header, decode, decode_header, errors::Error as JwtError};
+pub use jsonwebtoken::{Algorithm, Validation, jwk::JwkSet};
+use serde::{Deserialize, de::DeserializeOwned};
 use serde_json::Value;
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -23,6 +25,40 @@ pub struct OidcSettings {
     pub admin_group: Option<String>,
     /// The signing keys of the provider from a file, instead of its `jwks_uri`.
     pub jwks_file: Option<PathBuf>,
+}
+
+impl OidcSettings {
+    pub fn from_lookup(
+        get: &impl Fn(&str) -> Option<String>,
+        public_url: Option<&str>,
+        check_prerequisites: impl FnOnce() -> Result<(), SettingsError>,
+        invalid_issuer: impl FnOnce(&str) -> SettingsError,
+    ) -> Result<Option<Self>, SettingsError> {
+        let Some(issuer) = get("OIDC_ISSUER_URL") else { return Ok(None) };
+        let client_id = get("OIDC_CLIENT_ID");
+        let client_secret_file = get("OIDC_CLIENT_SECRET_FILE");
+        let missing: Vec<_> = [
+            ("OIDC_CLIENT_ID", client_id.is_none()),
+            ("OIDC_CLIENT_SECRET_FILE", client_secret_file.is_none()),
+            ("PUBLIC_URL", public_url.is_none()),
+        ].into_iter().filter_map(|(name, missing)| missing.then_some(name)).collect();
+        if !missing.is_empty() {
+            return Err(SettingsError(format!("OIDC_ISSUER_URL is set, so {} must be set too", missing.join(" and "))));
+        }
+        check_prerequisites()?;
+        if !(issuer.starts_with("http://") || issuer.starts_with("https://")) {
+            return Err(invalid_issuer(&issuer));
+        }
+        Ok(Some(Self {
+            issuer: issuer.trim().to_owned(),
+            client_id: client_id.unwrap_or_default(),
+            client_secret_file: PathBuf::from(client_secret_file.unwrap_or_default()),
+            scopes: get("OIDC_SCOPES").unwrap_or_else(|| "openid profile email".into()),
+            required_group: get("OIDC_REQUIRED_GROUP").map(|group| group.trim().to_owned()),
+            admin_group: get("OIDC_ADMIN_GROUP").map(|group| group.trim().to_owned()),
+            jwks_file: get("OIDC_JWKS_FILE").map(PathBuf::from),
+        }))
+    }
 }
 
 /// How long a started sign-in may take until the callback.
@@ -73,12 +109,54 @@ impl OidcError {
 }
 
 #[derive(Clone, Debug, Deserialize)]
-struct Discovery {
-    issuer: String,
-    authorization_endpoint: String,
-    token_endpoint: String,
-    jwks_uri: String,
-    end_session_endpoint: Option<String>,
+pub struct Discovery {
+    pub issuer: String,
+    pub authorization_endpoint: String,
+    pub token_endpoint: String,
+    pub jwks_uri: String,
+    pub end_session_endpoint: Option<String>,
+}
+
+pub fn discovery_url(issuer: &str) -> String {
+    format!("{}/.well-known/openid-configuration", issuer.trim_end_matches('/'))
+}
+
+pub fn provider_http_client() -> Result<reqwest::Client, reqwest::Error> {
+    reqwest::Client::builder()
+        .timeout(PROVIDER_TIMEOUT)
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+}
+
+#[derive(Debug)]
+pub enum TokenHeaderError {
+    InvalidHeader(JwtError),
+    UnsupportedAlgorithm(Algorithm),
+}
+
+/// Reads the header and checks its algorithm against the client's allowlist.
+pub fn signing_header(token: &str, allowed: &[Algorithm]) -> Result<Header, TokenHeaderError> {
+    let header = decode_header(token).map_err(TokenHeaderError::InvalidHeader)?;
+    if !allowed.contains(&header.alg) {
+        return Err(TokenHeaderError::UnsupportedAlgorithm(header.alg));
+    }
+    Ok(header)
+}
+
+#[derive(Debug)]
+pub enum TokenVerificationError {
+    SigningKey(JwtError),
+    InvalidToken(JwtError),
+}
+
+/// Verifies and decodes claims using the caller's signing key and validation policy.
+pub fn decode_signed_token<Claims: DeserializeOwned>(
+    token: &str,
+    key: &Jwk,
+    validation: &Validation,
+) -> Result<Claims, TokenVerificationError> {
+    let decoding = DecodingKey::from_jwk(key).map_err(TokenVerificationError::SigningKey)?;
+    decode::<Claims>(token, &decoding, validation).map(|data| data.claims).map_err(TokenVerificationError::InvalidToken)
 }
 
 #[derive(Clone)]
@@ -146,10 +224,7 @@ pub fn challenge(verifier: &str) -> String {
 impl Oidc {
     pub fn new(settings: OidcSettings, public_url: &str, base_path: &str) -> Result<Oidc, String> {
         let secret = read_secret(&settings.client_secret_file)?;
-        let http = reqwest::Client::builder()
-            .timeout(PROVIDER_TIMEOUT)
-            .redirect(reqwest::redirect::Policy::none())
-            .build()
+        let http = provider_http_client()
             .map_err(|e| format!("the HTTP client of the identity provider cannot be built: {e}"))?;
         Ok(Oidc {
             redirect_uri: format!("{public_url}{base_path}auth/callback"),
@@ -175,7 +250,7 @@ impl Oidc {
         if let Some(provider) = cached.as_ref().filter(|p| !refresh && p.read.elapsed() < PROVIDER_CACHE) {
             return Ok(provider.clone());
         }
-        let url = format!("{}/.well-known/openid-configuration", self.settings.issuer.trim_end_matches('/'));
+        let url = discovery_url(&self.settings.issuer);
         let discovery: Discovery = self.fetch(&url).await?;
         if !same_issuer(&discovery.issuer, &self.settings.issuer) {
             return Err(OidcError::Provider(format!(
@@ -273,10 +348,10 @@ impl Oidc {
     }
 
     async fn verify(&self, token: &str, provider: &Provider) -> Result<Claims, OidcError> {
-        let header = decode_header(token).map_err(|e| OidcError::Token(format!("header: {e}")))?;
-        if !ALGORITHMS.contains(&header.alg) {
-            return Err(OidcError::Token(format!("the algorithm {:?} is not accepted", header.alg)));
-        }
+        let header = signing_header(token, &ALGORITHMS).map_err(|error| match error {
+            TokenHeaderError::InvalidHeader(error) => OidcError::Token(format!("header: {error}")),
+            TokenHeaderError::UnsupportedAlgorithm(algorithm) => OidcError::Token(format!("the algorithm {algorithm:?} is not accepted")),
+        })?;
         let find = |keys: &JwkSet| match &header.kid {
             Some(kid) => keys.find(kid).cloned(),
             None => keys.keys.first().cloned(),
@@ -285,12 +360,14 @@ impl Oidc {
             Some(key) => key,
             None => find(&self.provider(true).await?.keys).ok_or_else(|| OidcError::Token("no key of the issuer signs this token".into()))?,
         };
-        let decoding = DecodingKey::from_jwk(&key).map_err(|e| OidcError::Token(format!("key: {e}")))?;
         let mut validation = Validation::new(header.alg);
         validation.set_issuer(&[provider.discovery.issuer.as_str()]);
         validation.set_audience(&[self.settings.client_id.as_str()]);
         validation.leeway = 60;
-        decode::<Claims>(token, &decoding, &validation).map(|data| data.claims).map_err(|e| OidcError::Token(e.to_string()))
+        decode_signed_token(token, &key, &validation).map_err(|error| match error {
+            TokenVerificationError::SigningKey(error) => OidcError::Token(format!("key: {error}")),
+            TokenVerificationError::InvalidToken(error) => OidcError::Token(error.to_string()),
+        })
     }
 
     /// Where the browser goes after the local logout, when the provider offers it.

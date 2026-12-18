@@ -1,6 +1,7 @@
 //! A dashboard of readings and charts in the user's chosen order.
 
 use crate::chart_editor::{ChartEdit, ChartEditor, automatic_title};
+use crate::chart_focus::ChartInteraction;
 use crate::icons::{Icon, icon, menu_item_label};
 use crate::board_move::{BoardDrag, ChartGrip};
 use crate::charts::BoardChartActions;
@@ -9,6 +10,38 @@ use crate::view::{CardDisplay, Layout, Size, layout, update_layout};
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
+
+/// Keeps the sticky dashboard heading at its measured height during a card drag.
+pub fn dashboard_pointer_down(
+    toolbar: NodeRef<leptos::html::Div>,
+    chart_interaction: ChartInteraction,
+) -> Callback<web_sys::PointerEvent> {
+    let hold_toolbar = move || {
+        if let Some(header) = toolbar.get_untracked() {
+            let style = web_sys::HtmlElement::style(&header);
+            let _ = style.remove_property("--drag-header-height");
+            let height = header.get_bounding_client_rect().height();
+            let _ = style.set_property("--drag-header-height", &format!("{height}px"));
+        }
+    };
+    let resize = window_event_listener(leptos::ev::resize, move |_| {
+        if toolbar.get_untracked().is_some_and(|header|
+            header.closest(".overview:has(.slot[data-dragging])").ok().flatten().is_some()) {
+            hold_toolbar();
+        }
+    });
+    on_cleanup(move || resize.remove());
+    Callback::new(move |event: web_sys::PointerEvent| {
+        if event.is_primary() && event.button() == 0 && event.target()
+            .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
+            .is_some_and(|target| target.closest(".slot .board-grip").ok().flatten().is_some())
+        {
+            hold_toolbar();
+        } else {
+            chart_interaction.pointer_down(event);
+        }
+    })
+}
 
 #[derive(Clone, Copy)]
 pub struct CardMenu {

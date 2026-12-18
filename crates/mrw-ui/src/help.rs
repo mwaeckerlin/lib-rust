@@ -59,6 +59,17 @@ pub fn paragraph_caption(label: Signal<String>) -> HelpCaption {
     Callback::new(move |trigger| view! { <p>{label_with_help(label, trigger)}</p> }.into_any())
 }
 
+/// Common destinations in help text, with the application's route to settings.
+pub fn device_help_page(name: &str, settings: &'static str) -> (&'static str, &'static str) {
+    match name {
+        "changes" => ("nav.changes", "changes"),
+        "errors" => ("nav.errors", "errors"),
+        "system" => ("nav.system", "system"),
+        "settings" => ("operating.title", settings),
+        _ => ("nav.overview", ""),
+    }
+}
+
 pub use mrw_assets::text::{Block, blocks};
 
 /// A piece of a block: text, or a link token `[[kind:value]]`.
