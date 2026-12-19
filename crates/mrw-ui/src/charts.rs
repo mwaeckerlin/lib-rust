@@ -1078,7 +1078,8 @@ pub fn LineChart(
                         on:pointerleave=move |_| focused.set(None)
                         on:focusin=move |_| { if !off.get().contains(&focus_key) { focused.set(Some(focus_key.clone())); } }
                         on:focusout=move |_| focused.set(None)>
-                        <input type="checkbox" role="switch" prop:checked=on on:change=move |ev| toggle(key.clone(), event_target_checked(&ev), by_default) />
+                        <input type="checkbox" role="switch" prop:checked=on disabled=move || !crate::view::layout_editable()
+                            on:change=move |ev| toggle(key.clone(), event_target_checked(&ev), by_default) />
                         <SeriesKey colour=l.slot dashed=list_constant.contains(&l.key) />
                         <span class="series-name">{abbreviated(&l.label)}</span>
                         <span class="series-value">{abbreviated(&value)}</span>
@@ -1293,7 +1294,8 @@ pub fn LineChart(
                     {(!above.is_empty()).then(|| view! { <span><strong>{t("ui.chart.above")}</strong>" "{list(&above)}</span> })}
                     {(!below.is_empty()).then(|| view! { <span><strong>{t("ui.chart.below")}</strong>" "{list(&below)}</span> })}
                     " "
-                    <button type="button" class="link" on:click=show_references.clone()>{t("ui.chart.show_references")}</button>
+                    <button type="button" class="link" disabled=move || !crate::view::layout_editable()
+                        on:click=show_references.clone()>{t("ui.chart.show_references")}</button>
                 </p>
             }
         });
@@ -1304,7 +1306,8 @@ pub fn LineChart(
                 view! {
                     <p class="facts" data-facts="together">
                         <strong>{t("ui.chart.together")}</strong>" "{abbreviated(&text)}" "
-                        <button type="button" class="link" data-chart-focus=series.clone() on:click=show_single.clone()>{t("ui.chart.show_single")}</button>
+                        <button type="button" class="link" data-chart-focus=series.clone() disabled=move || !crate::view::layout_editable()
+                            on:click=show_single.clone()>{t("ui.chart.show_single")}</button>
                     </p>
                 }
             })

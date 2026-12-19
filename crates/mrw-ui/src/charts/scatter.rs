@@ -133,7 +133,7 @@ fn reference_options(key: &str, unit: &str, above: &[ReferenceLine], below: &[Re
                 {(!above.is_empty()).then(|| view! { <span><strong>{t("ui.chart.above")}</strong>" "{list(above)}</span> })}
                 {(!below.is_empty()).then(|| view! { <span><strong>{t("ui.chart.below")}</strong>" "{list(below)}</span> })}
                 " "
-                <button type="button" class="link" on:click=move |_| {
+                <button type="button" class="link" disabled=move || !crate::view::layout_editable() on:click=move |_| {
                     let key = key.clone();
                     update_layout(move |layout| if !layout.references.contains(&key) { layout.references.push(key); });
                 }>{t("ui.chart.show_references")}</button>

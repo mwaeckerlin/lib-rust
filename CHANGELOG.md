@@ -35,3 +35,7 @@
 - 2026-12-19 **0.1.10**
     - Embed the shared startup panel in JavaScript application shells with their own entry module and language preferences.
     - Translate complete movement announcements in hierarchical lists.
+- 2026-12-19 **0.1.11**
+    - Show the startup retry action after a failed load.
+    - Allow applications to display stored browser data while fetching the current data from their server.
+    - Allow background workers to enumerate active sessions without renewing them.

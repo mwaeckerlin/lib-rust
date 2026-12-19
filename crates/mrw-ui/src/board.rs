@@ -6,7 +6,7 @@ use crate::icons::{Icon, icon, menu_item_label};
 use crate::board_move::{BoardDrag, ChartGrip};
 use crate::charts::BoardChartActions;
 use crate::text::{abbreviated, t, tf};
-use crate::view::{CardDisplay, Layout, Size, layout, update_layout};
+use crate::view::{CardDisplay, Layout, Size, layout, layout_editable, update_layout};
 use leptos::prelude::*;
 use wasm_bindgen::JsCast;
 use wasm_bindgen::closure::Closure;
@@ -83,7 +83,7 @@ pub fn BoardHeading(
             <h1>{move || title.get()}</h1>
             <div class="board-tools">
                 <button type="button" class="chart-add" data-board-action="add"
-                    disabled=move || add_disabled.is_some_and(|disabled| disabled.get())
+                    disabled=move || !layout_editable() || add_disabled.is_some_and(|disabled| disabled.get())
                     aria-label=move || t("ui.board.add_tile") title=move || t("ui.board.add_tile")
                     on:click=move |_| adding.set(true)>{icon(Icon::Plus)}</button>
             </div>
@@ -117,7 +117,8 @@ pub(crate) fn CardHeading(
                     aria-expanded=move || action.open.get().to_string() on:click=move |_| action.toggle.run(())>{icon(Icon::Menu)}</button>
             })}
             {grip.map(|(key, on_move)| view! { <ChartGrip key=key
-                label=Signal::derive(move || tf("ui.board.move_chart", &[("name", title.get())])) on_move=on_move /> })}
+                label=Signal::derive(move || tf("ui.board.move_chart", &[("name", title.get())]))
+                disabled=Signal::derive(|| !layout_editable()) on_move=on_move /> })}
         </header>
     }
 }
@@ -367,6 +368,7 @@ fn editable_name(value: Signal<String>, label_key: Option<String>, drafts: Optio
     let is_label = label_key.is_some();
     let key = StoredValue::new(label_key);
     let start = move || {
+        if !untrack(layout_editable) { return; }
         if let Some(action) = on_edit { action.run(()); }
         editing.set(true);
     };
@@ -374,7 +376,8 @@ fn editable_name(value: Signal<String>, label_key: Option<String>, drafts: Optio
         <Show when=move || editing.get() fallback=move || {
             if is_label {
                 view! {
-                    <span role="button" tabindex="0" class="editable-label" data-edit-label=key.get_value() node_ref=inline
+                    <span role="button" tabindex=move || if layout_editable() { "0" } else { "-1" }
+                        aria-disabled=move || (!layout_editable()).to_string() class="editable-label" data-edit-label=key.get_value() node_ref=inline
                         title=move || tf("ui.editor.rename_label", &[("name", value.get())])
                         on:click=move |_| start()
                         on:keydown=move |event| {
@@ -389,7 +392,7 @@ fn editable_name(value: Signal<String>, label_key: Option<String>, drafts: Optio
             } else {
                 view! {
                     <button type="button" class="card-name" data-board-action="rename" node_ref=button
-                        title=move || value.get() on:click=move |_| start()>
+                        disabled=move || !layout_editable() title=move || value.get() on:click=move |_| start()>
                         {move || value.get()}
                     </button>
                 }.into_any()
@@ -472,10 +475,10 @@ fn DashboardCard(
                         <button type="button" class="menu-item" data-chart-table="" on:click=move |_| menu.set_table(true)>
                             {menu_item_label(Icon::Table, move || t("ui.chart.table"))}
                         </button>
-                        <button type="button" class="menu-item" data-board-action="configure" on:click=move |_| {
+                        <button type="button" class="menu-item" data-board-action="configure" disabled=move || !layout_editable() on:click=move |_| {
                             menu_open.set(false); on_configure.run(key.get_value());
                         }>{menu_item_label(Icon::Edit, move || t("ui.card.configure"))}</button>
-                        <button type="button" class="menu-item" data-board-action="remove" on:click=move |_| {
+                        <button type="button" class="menu-item" data-board-action="remove" disabled=move || !layout_editable() on:click=move |_| {
                             menu_open.set(false); on_remove.run(key.get_value());
                         }>{menu_item_label(Icon::Remove, move || t("ui.card.remove"))}</button>
                     </div>
@@ -536,7 +539,7 @@ pub fn Board(
     let cards = Memo::new_owning(move |_| (custom.with(|custom| available(cards.get(), custom)), true));
     let edit_chart = RwSignal::new(None::<(Option<String>, ChartEdit)>);
     Effect::new(move |_| {
-        if adding.get() {
+        if layout_editable() && adding.get() {
             adding.set(false);
             edit_chart.set(Some((None, ChartEdit { daily_extrema: true, ..ChartEdit::default() })));
         }

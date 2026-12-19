@@ -1,12 +1,21 @@
 use std::collections::BTreeMap;
+use std::sync::OnceLock;
 
+use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
+use sha2::{Digest, Sha256};
 
 const INDEX: &str = include_str!("startup.html");
 const PANEL: &str = include_str!("startup-panel.html");
+const BOOT: &str = include_str!("boot.js");
 
 /// Browser entry point for loading a JavaScript module with optional WebAssembly.
-pub const SCRIPT: &[u8] = include_bytes!("boot.js");
+pub const SCRIPT: &[u8] = BOOT.as_bytes();
+
+pub(crate) fn script_source() -> &'static str {
+    static SOURCE: OnceLock<String> = OnceLock::new();
+    SOURCE.get_or_init(|| format!("'sha256-{}'", STANDARD.encode(Sha256::digest(SCRIPT))))
+}
 
 /// Application assets and language preferences for the shared startup panel.
 pub struct Panel<'a> {
@@ -66,6 +75,7 @@ pub fn asset<Language: Copy>(
         entry: "./pkg/frontend.js", wasm: Some("./pkg/frontend_bg.wasm"),
     }.render(languages, translate);
     let html = INDEX
+        .replace("__BOOT_SCRIPT__", BOOT)
         .replace("__BASE__", &escape(base))
         .replace("__BRAND__", &escape(brand))
         .replace("__ICON__", &escape(icon))
@@ -96,6 +106,11 @@ mod tests {
         assert!(body.contains(r#"<base href="/pool.v1/">"#));
         assert!(body.contains(r#"src="mrw-pool.png""#));
         assert!(body.contains(r#"data-wasm="./pkg/frontend_bg.wasm""#));
+        let module = body.split_once(r#"<script type="module">"#).unwrap().1.split_once("</script>").unwrap().0;
+        assert_eq!(module.as_bytes(), super::SCRIPT);
+        let policy = crate::response::live_content_security_policy("");
+        assert!(policy.to_str().unwrap().contains(super::script_source()));
+        assert!(!body.contains(r#"src="boot.js""#));
         assert_eq!(read("system").unwrap().1, body.into_bytes());
         let ui_css = read("ui-kit.css").unwrap().1;
         assert_eq!(ui_css, mrw_assets::STYLE.as_bytes());

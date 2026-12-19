@@ -57,8 +57,8 @@ pub fn DeviceNameField(
 }
 
 #[component]
-pub fn PreferenceGroup(title: Signal<String>, #[prop(optional)] attributes: Vec<AnyAttribute>, children: Children) -> impl IntoView {
-    view! { <fieldset {..attributes}><legend>{move || title.get()}</legend>{children()}</fieldset> }
+pub fn PreferenceGroup(title: Signal<String>, #[prop(optional)] attributes: Vec<AnyAttribute>, #[prop(optional)] disabled: Signal<bool>, children: Children) -> impl IntoView {
+    view! { <fieldset disabled=move || disabled.get() {..attributes}><legend>{move || title.get()}</legend>{children()}</fieldset> }
 }
 
 #[component]

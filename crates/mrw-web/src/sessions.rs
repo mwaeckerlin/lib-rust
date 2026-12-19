@@ -65,6 +65,16 @@ impl<T: Clone, R: Copy> MemorySessions<T, R> {
         self.lookup(id, false)
     }
 
+    /// Returns the active values without counting the enumeration as session activity.
+    pub fn active(&self) -> Vec<T> {
+        let now = Instant::now();
+        let state = self.state.lock().expect("session lock");
+        state.entries.values()
+            .filter(|entry| !entry.expired(now, state.idle, state.max_age))
+            .map(|entry| entry.value.clone())
+            .collect()
+    }
+
     pub fn lookup(&self, id: &str, activity: bool) -> Result<T, Lookup<R>> {
         let now = Instant::now();
         let mut state = self.state.lock().expect("session lock");
@@ -178,5 +188,23 @@ mod tests {
         assert_eq!(sessions.state.lock().unwrap().entries[&id].last, previous);
         sessions.touch(&id).unwrap();
         assert!(sessions.state.lock().unwrap().entries[&id].last > previous);
+    }
+
+    #[test]
+    fn active_sessions_exclude_expired_and_revoked_values_without_renewing_the_rest() {
+        let sessions = MemorySessions::<_, ()>::new(Some(Duration::from_secs(60)), None);
+        let expired = sessions.create_with(|id, _| id);
+        let revoked = sessions.create_with(|id, _| id);
+        let active = sessions.create_with(|id, _| id);
+        let now = Instant::now();
+        let last_active = now - Duration::from_secs(10);
+        {
+            let mut state = sessions.state.lock().unwrap();
+            state.entries.get_mut(&expired).unwrap().last = now - Duration::from_secs(70);
+            state.entries.get_mut(&active).unwrap().last = last_active;
+        }
+        sessions.revoke(&revoked, ());
+        assert_eq!(sessions.active(), vec![active.clone()]);
+        assert_eq!(sessions.state.lock().unwrap().entries[&active].last, last_active);
     }
 }

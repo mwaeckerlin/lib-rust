@@ -20,10 +20,19 @@ where
     T: Send + Sync + 'static,
     F: Future<Output = T> + 'static,
 {
+    request_latest_seeded(move || (None, request()))
+}
+
+pub fn request_latest_seeded<T, F>(request: impl Fn() -> (Option<T>, F) + 'static) -> RwSignal<Option<T>>
+where
+    T: Send + Sync + 'static,
+    F: Future<Output = T> + 'static,
+{
     let answer = RwSignal::new(None);
     let generation = Rc::new(Cell::new(0_u64));
     Effect::new(move |_| {
-        let read = request();
+        let (cached, read) = request();
+        if let Some(cached) = cached { answer.set(Some(cached)); }
         let current = generation.get().wrapping_add(1);
         generation.set(current);
         let generation = generation.clone();
@@ -44,7 +53,15 @@ where
     T: Send + Sync + 'static,
     F: Future<Output = T> + 'static,
 {
-    let answer = RwSignal::new(None);
+    watch_seeded(None, track, read)
+}
+
+pub fn watch_seeded<T, F>(initial: Option<T>, track: impl Fn() + 'static, read: impl Fn(bool) -> F + Copy + 'static) -> RwSignal<Option<T>>
+where
+    T: Send + Sync + 'static,
+    F: Future<Output = T> + 'static,
+{
+    let answer = RwSignal::new(initial);
     let first = StoredValue::new(true);
     let reading = StoredValue::new(false);
     let queued = StoredValue::new(false);

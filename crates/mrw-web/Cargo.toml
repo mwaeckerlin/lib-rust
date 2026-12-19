@@ -9,12 +9,12 @@ publish = false
 
 [features]
 markdown = ["dep:pulldown-cmark"]
-oidc = ["dep:base64", "dep:jsonwebtoken", "dep:reqwest"]
+oidc = ["dep:jsonwebtoken", "dep:reqwest"]
 recording = ["dep:mrw-time", "dep:sqlx"]
 
 [dependencies]
 axum = { workspace = true, features = ["ws"] }
-base64 = { version = "0.22", optional = true }
+base64 = "0.22"
 getrandom = "0.3"
 jsonwebtoken = { version = "10.3", features = ["aws_lc_rs"], optional = true }
 mime_guess = "2"

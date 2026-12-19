@@ -50,7 +50,7 @@ fn series_switches(chart: &str, bands: &[Band], states: &[(String, TimelineRow)]
         let value = value.unwrap_or_else(|| t("ui.chart.no_reading"));
         view! {
             <label class="series-row" data-series=series_key data-availability=empty.then_some("empty")>
-                <input type="checkbox" role="switch" prop:checked=checked on:change=toggle />
+                <input type="checkbox" role="switch" prop:checked=checked disabled=move || !crate::view::layout_editable() on:change=toggle />
                 {swatch}
                 <span class="series-name">{abbreviated(label)}</span>
                 <span class="series-value">{abbreviated(&value)}</span>

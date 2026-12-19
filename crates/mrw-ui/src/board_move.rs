@@ -281,7 +281,7 @@ fn next_frame(active: ActiveDrag) {
 }
 
 #[component]
-pub(crate) fn ChartGrip(key: String, #[prop(into)] label: Signal<String>, on_move: Callback<Destination>) -> impl IntoView {
+pub(crate) fn ChartGrip(key: String, #[prop(into)] label: Signal<String>, on_move: Callback<Destination>, #[prop(optional)] disabled: Signal<bool>) -> impl IntoView {
     let handle = NodeRef::<leptos::html::Button>::new();
     let active: ActiveDrag = StoredValue::new_local(None);
     let board_drag = use_context::<BoardDrag>();
@@ -393,6 +393,7 @@ pub(crate) fn ChartGrip(key: String, #[prop(into)] label: Signal<String>, on_mov
     };
     view! {
         <button type="button" node_ref=handle class="board-grip chart-grip" data-chart-grip="" aria-label=label
+            disabled=move || disabled.get()
             aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight"
             on:pointerdown=down on:pointermove=motion on:pointerup=up on:pointercancel=cancel
             on:lostpointercapture=cancel on:keydown=keyboard>

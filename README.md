@@ -16,7 +16,7 @@ cargo build --locked -p frontend --target wasm32-unknown-unknown
 
 The commands use the package names of a Leptos application with an Axum server. `mrw_web::startup::asset` serves the shared CSS as `ui-kit.css`. `mrw_ui::STYLE` contains the same stylesheet.
 
-A server that supplies its own HTML renders `mrw_web::startup::Panel` in the page body and serves `mrw_web::startup::SCRIPT` as a module. The module loads the configured entry and shows a retry on failure. A mounted application dispatches `mrw-startup-ready` when its interface is ready.
+The shared startup page embeds its loader and uses `mrw_web::response::live_content_security_policy` to allow that script by its hash. A server that supplies its own HTML can render `mrw_web::startup::Panel` in the page body and serve `mrw_web::startup::SCRIPT` as a module. The loader opens the configured entry and shows a retry on failure. A mounted application dispatches `mrw-startup-ready` when its interface is ready.
 
 `mrw-web` offers the Cargo features `oidc` for OpenID Connect, `recording` for SQL storage and `markdown` for CommonMark helpers. The startup page, WebSockets and sessions are available without optional features.
 

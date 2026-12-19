@@ -1807,8 +1807,7 @@ table.problems col.col-subject { width: 25%; }
   @keyframes startup-progress { to { transform: translateX(150%); } }
 }
 #startup-status { margin: 0; color: var(--text-quiet); }
-.startup-retry { margin: 0; visibility: hidden; animation: startup-offer-retry 0s 12s forwards; }
-@keyframes startup-offer-retry { to { visibility: visible; } }
+.startup-retry { margin: 0; visibility: hidden; }
 #startup[data-state="failed"] .startup-track { display: none; }
-#startup[data-state="failed"] .startup-retry { visibility: visible; animation: none; }
+#startup[data-state="failed"] .startup-retry { visibility: visible; }
 @media (scripting: none) { #startup:not([hidden]) { display: none; } }

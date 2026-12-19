@@ -35,7 +35,8 @@ impl SecurityHeaders {
 
 /// Builds the policy for an interface that uses the shared live WebSocket.
 pub fn live_content_security_policy(sources: &str) -> HeaderValue {
-    let policy = format!("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; \
+    let startup = crate::startup::script_source();
+    let policy = format!("default-src 'self'; script-src 'self' 'wasm-unsafe-eval' {startup}; style-src 'self'; img-src 'self' data:; \
         connect-src 'self'{sources}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     HeaderValue::from_str(&policy).expect("validated CSP sources")
 }

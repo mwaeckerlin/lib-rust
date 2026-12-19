@@ -584,6 +584,7 @@ pub struct SaveState {
 
 thread_local! {
     static STATE: ArcRwSignal<Option<Stored>> = ArcRwSignal::new(None);
+    static PREVIEW: ArcRwSignal<Option<(String, Option<Level>)>> = ArcRwSignal::new(None);
     /// The level in effect apart from the layout, so a change of the overview leaves every view of
     /// the level alone.
     static LEVEL: ArcRwSignal<Level> = ArcRwSignal::new(Level::default());
@@ -693,6 +694,10 @@ pub fn retry() {
 /// view of another sign-in was loaded changes nothing and reports nothing. `done` is a plain
 /// closure for the same reason as `Done`.
 pub fn commit(next: Layout, done: impl FnOnce(Result<(), String>) + 'static) {
+    if let Some(reason) = PREVIEW.with(|preview| preview.with_untracked(|value| value.as_ref().map(|(reason, _)| reason.clone()))) {
+        done(Err(reason));
+        return;
+    }
     if let Some(reason) = STATE.with(|s| s.with_untracked(|v| v.as_ref().and_then(|v| v.load_error.clone()))) {
         done(Err(reason));
         return;
@@ -714,18 +719,57 @@ pub fn commit(next: Layout, done: impl FnOnce(Result<(), String>) + 'static) {
     });
 }
 
-/// Takes the view the application loaded; the board and the levels wait for it.
+/// Shows the verified account's cached view while its current settings load.
+pub fn preview(stored: Stored, pending_reason: String) {
+    PREVIEW.with(|preview| preview.set(Some((pending_reason, None))));
+    LEVEL.with(|level| level.set(stored.level.unwrap_or_default()));
+    STATE.with(|state| state.set(Some(stored)));
+}
+
+/// Takes the current view and applies any display-level choice made while it loaded.
 pub fn loaded(stored: Stored) {
+    let chosen = PREVIEW.with(|preview| preview.try_update(Option::take).flatten()).and_then(|(_, level)| level);
     next_generation();
     LEVEL.with(|l| l.set(stored.level.unwrap_or_default()));
     STATE.with(|s| s.set(Some(stored)));
+    if let Some(level) = chosen { set_level(level); }
 }
 
 /// Forgets the view, at sign-out.
 pub fn forget() {
+    PREVIEW.with(|preview| preview.set(None));
     next_generation();
     STATE.with(|s| s.set(None));
     LEVEL.with(|l| l.set(Level::default()));
+}
+
+/// Layout controls become available when the current view has arrived or its read has failed.
+pub fn layout_editable() -> bool {
+    PREVIEW.with(|preview| preview.with(Option::is_none))
+}
+
+#[cfg(test)]
+#[test]
+fn a_cached_view_defers_changes_until_the_server_view_is_loaded() {
+    forget();
+    install(|level, layout, done| {
+        assert_eq!(level, Level::Beginner);
+        assert_eq!(layout.visits, 2);
+        done(Ok(()));
+    });
+    preview(Stored { level: Some(Level::Expert), ..Stored::default() }, "Loading".into());
+    assert!(!layout_editable());
+    assert_eq!(level(), Level::Expert);
+    count_visit(3);
+    assert_eq!(layout().visits, 0);
+    commit(Layout::default(), |answer| assert_eq!(answer, Err("Loading".into())));
+    set_level(Level::Beginner);
+    assert_eq!(level(), Level::Beginner);
+    loaded(Stored { layout: Layout { visits: 2, ..Layout::default() }, ..Stored::default() });
+    assert!(layout_editable());
+    assert_eq!(stored().and_then(|view| view.level), Some(Level::Beginner));
+    assert_eq!(layout().visits, 2);
+    forget();
 }
 
 /// The loaded view; `None` until the application loaded it.
@@ -750,7 +794,7 @@ pub fn layout() -> Layout {
 /// Applies a change to the loaded view and stores the result. Before the view is loaded nothing
 /// changes; after a failed load the change applies on the page and is not stored.
 fn store(change: impl FnOnce(&mut Stored)) {
-    if STATE.with(|s| s.with_untracked(Option::is_none)) {
+    if PREVIEW.with(|preview| preview.with_untracked(Option::is_some)) || STATE.with(|s| s.with_untracked(Option::is_none)) {
         return;
     }
     let saved = STATE.with(|s| {
@@ -773,6 +817,13 @@ fn store(change: impl FnOnce(&mut Stored)) {
 
 /// Chooses a level; the changes of the overview stay and apply to the cards of the new level.
 pub fn set_level(level: Level) {
+    PREVIEW.with(|preview| {
+        preview.maybe_update(|value| {
+            let Some((_, chosen)) = value else { return false };
+            *chosen = Some(level);
+            true
+        });
+    });
     store(|v| {
         v.level = Some(level);
         v.layout.chosen = true;
