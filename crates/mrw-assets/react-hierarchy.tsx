@@ -3,6 +3,12 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type HTMLAttribute
 import { GripVertical } from 'lucide-react';
 
 export type Destination = { parent_id: string | null; before_id: string | null; target: string | null; position: 'before' | 'after' | 'inside' | 'root' };
+const movePosition: Record<Destination['position'], string> = {
+  before: '{title}: before {target}',
+  after: '{title}: after {target}',
+  inside: '{title}: inside {target}',
+  root: '{title}: at {target}',
+};
 interface TreeItem { id: string; parent_id: string | null; title: string; order: number; reference: string; description?: string }
 type Gesture<T> = { task: T; tasks: T[]; sequence: number; destination: Destination; pointer: number | null; x: number; y: number; started: boolean; valid: boolean };
 
@@ -126,6 +132,10 @@ export function HierarchyList<T extends TreeItem>({ tasks, selected, sequence, c
     <p id={instructions} className="list-help">{t("Drag a handle to move a branch. Space picks up, arrows position, Enter saves, Escape cancels.")}</p>
     {available.length?branch(null):<p>{labels.empty}</p>}
     {canEdit&&<div className="list-root-drop" data-root-drop data-drop={destination?.position==='root'}>{labels.root}</div>}
-    <p role="status" className="list-move-status">{active?.started?(active.valid?`${active.task.title}: ${destination?.position==='inside'?'inside':destination?.position==='root'?'at':destination?.position} ${target?.title??labels.root}`:t("Choose a destination outside the moved branch")):busy?labels.busy:message}</p>
+    <p role="status" className="list-move-status">{active?.started
+      ? active.valid
+        ? t(movePosition[active.destination.position], { title: active.task.title, target: target?.title ?? labels.root })
+        : t("Choose a destination outside the moved branch")
+      : busy ? labels.busy : message}</p>
   </section>;
 }

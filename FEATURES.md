@@ -5,7 +5,7 @@
 - JavaScript applications can use the same account-menu language chooser as Leptos applications. Shared React components accept an application dictionary.
 - Navigation stays visible as content scrolls. Section links scroll to their target within the content area.
 - Applications supply data, labels and actions for sign-in, settings, system information, readings, historical states, reports, downloads and revisions. The library renders fields, groups, tables, dialogs and status indicators.
-- **F2 Shared server code.** `mrw-web` supplies the startup page and script, stylesheet, WebSockets and sessions. The device applications share database configuration, runtime settings and functions that read and store measurements.
+- **F2 Shared server code.** `mrw-web` supplies the startup page and embeddable panel, the script for JavaScript and WebAssembly entries, stylesheet, WebSockets and sessions. The device applications share database configuration, runtime settings and functions that read and store measurements.
 - The recorder groups measurements by period and reduces time series using shared functions. It supports database schemas with and without stored coverage information.
 - Applications share cookie handling and the WebSocket send deadline. SmartGuard and VistaPool use an HTTP error type that carries the status, error code, message and structured parameters.
 - **F3 Cargo workflow.** GitHub Actions builds and tests the native workspace and builds `mrw-ui` for WebAssembly.

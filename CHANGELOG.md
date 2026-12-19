@@ -32,3 +32,6 @@
 - 2026-12-18 **0.1.9**
     - Use English for the project documentation and API examples.
     - Expose the shared account-menu language chooser and allow React views to render translated labels and messages.
+- 2026-12-19 **0.1.10**
+    - Embed the shared startup panel in JavaScript application shells with their own entry module and language preferences.
+    - Translate complete movement announcements in hierarchical lists.

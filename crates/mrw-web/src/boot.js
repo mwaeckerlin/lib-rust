@@ -8,9 +8,12 @@ try {
 } catch {
   // Browsers can block access to local storage.
 }
-const language = [savedLanguage, ...(navigator.languages || []), navigator.language]
+const browserLanguages = opening.dataset.browserLanguages === 'true'
+  ? [...(navigator.languages || []), navigator.language]
+  : []
+const language = [savedLanguage, ...browserLanguages, opening.dataset.defaultLanguage]
   .filter(Boolean).map(code => code.toLowerCase().split(/[-_]/)[0])
-  .find(code => Object.hasOwn(labels, code)) || 'de'
+  .find(code => Object.hasOwn(labels, code)) || Object.keys(labels)[0]
 document.documentElement.lang = language
 status.textContent = labels[language].loading
 retry.querySelector('button').textContent = labels[language].retry
@@ -18,10 +21,13 @@ retry.addEventListener('submit', event => {
   event.preventDefault()
   location.reload()
 })
+window.addEventListener('mrw-startup-ready', () => { opening.hidden = true }, { once: true })
 
 try {
-  const { default: init } = await import('./pkg/frontend.js')
-  await init({ module_or_path: new URL('./pkg/frontend_bg.wasm', import.meta.url) })
+  const entry = await import(new URL(opening.dataset.entry, import.meta.url))
+  if (opening.dataset.wasm) {
+    await entry.default({ module_or_path: new URL(opening.dataset.wasm, import.meta.url) })
+  }
 } catch (error) {
   opening.dataset.state = 'failed'
   status.setAttribute('role', 'alert')
