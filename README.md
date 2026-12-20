@@ -18,6 +18,8 @@ The commands use the package names of a Leptos application with an Axum server. 
 
 The shared startup page embeds its loader and uses `mrw_web::response::live_content_security_policy` to allow that script by its hash. A server that supplies its own HTML can render `mrw_web::startup::Panel` in the page body and serve `mrw_web::startup::SCRIPT` as a module. The loader opens the configured entry and shows a retry on failure. A mounted application dispatches `mrw-startup-ready` when its interface is ready.
 
+`mrw_ui::session::open_session` checks the application session and continues OpenID Connect when the session ends. `mrw_ui::period::history_period_control` manages selection and date navigation for recorders. The selection can be limited to recorded dates or allow a custom range beyond them. `mrw-assets` provides `connectWebSocket` for JavaScript applications. It connects, retries and closes the socket while the application handles its own messages.
+
 `mrw-web` offers the Cargo features `oidc` for OpenID Connect, `recording` for SQL storage and `markdown` for CommonMark helpers. The startup page, WebSockets and sessions are available without optional features.
 
 ## Build and tests

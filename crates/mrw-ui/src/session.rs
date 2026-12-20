@@ -2,6 +2,10 @@
 
 use leptos::prelude::*;
 use std::cell::Cell;
+use std::future::Future;
+
+use crate::oidc::BrowserOidc;
+use crate::request::Failure;
 
 thread_local! {
     static BASE: String = web_sys::window()
@@ -46,6 +50,91 @@ pub fn set_login_reason(code: Option<String>) {
 #[derive(serde::Deserialize)]
 pub struct AuthMode {
     pub mode: String,
+}
+
+/// Where the application learns how the service authenticates this browser.
+pub enum AuthModeSource<T> {
+    Configuration,
+    Session {
+        reported_mode: fn(&T) -> Option<String>,
+        local_login_refusal: &'static str,
+    },
+}
+
+/// Opens the service session or continues sign-in at the identity provider.
+pub fn open_session<T, A, S>(
+    startup: Option<(RwSignal<bool>, RwSignal<Option<Failure>>)>,
+    source: AuthModeSource<T>,
+    browser: BrowserOidc,
+    read_auth: impl Fn(&'static str) -> A + 'static,
+    read_session: impl FnOnce(&'static str) -> S + 'static,
+    on_open: impl FnOnce(T) + 'static,
+) where
+    T: 'static,
+    A: Future<Output = Result<AuthMode, Failure>> + 'static,
+    S: Future<Output = Result<T, Failure>> + 'static,
+{
+    leptos::task::spawn_local(async move {
+        let open = async {
+            let install_mode = |mode: String| {
+                let uses_oidc = mode == "oidc";
+                set_auth_mode(mode);
+                uses_oidc
+            };
+            let configured_oidc = if matches!(&source, AuthModeSource::Configuration) {
+                if auth_mode().is_none() { set_auth_mode(read_auth("/api/auth").await?.mode); }
+                Some(oidc())
+            } else {
+                None
+            };
+            let landing = browser.landing();
+            match read_session("/api/session").await {
+                Ok(info) => {
+                    let uses_oidc = match source {
+                        AuthModeSource::Configuration => configured_oidc == Some(true),
+                        AuthModeSource::Session { reported_mode, .. } => {
+                            let mode = match reported_mode(&info) {
+                                Some(mode) => Some(mode),
+                                None => read_auth("/api/auth").await.ok().map(|auth| auth.mode),
+                            };
+                            mode.is_some_and(install_mode)
+                        }
+                    };
+                    if uses_oidc && browser.signed_in(landing.completed) { return Ok(true); }
+                    set_login_reason(None);
+                    on_open(info);
+                }
+                Err(failure) => {
+                    let local_refusal = matches!((&source, &failure),
+                        (AuthModeSource::Session { local_login_refusal, .. }, Failure::Api { status: 401, body })
+                            if body.code == *local_login_refusal);
+                    if configured_oidc == Some(false) || !(local_refusal || failure.session_ended()) {
+                        return Err(failure);
+                    }
+                    let uses_oidc = match configured_oidc {
+                        Some(uses_oidc) => uses_oidc,
+                        None => install_mode(read_auth("/api/auth").await?.mode),
+                    };
+                    if uses_oidc {
+                        if local_refusal { return Err(failure); }
+                        return Ok(browser.continue_sign_in(landing));
+                    }
+                    let code = failure.code();
+                    set_login_reason((code != "no_session").then_some(code));
+                }
+            }
+            Ok(false)
+        }.await;
+        match open {
+            Ok(true) => return,
+            Ok(false) => (),
+            Err(failure) => {
+                if let Some((_, error)) = startup { error.set(Some(failure)); }
+                else { set_login_reason(Some(failure.code())); }
+            }
+        }
+        if let Some((checked, _)) = startup { checked.set(true); }
+    });
 }
 
 /// Tracks which session owns outstanding requests while the application prepares its data.

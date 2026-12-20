@@ -39,3 +39,6 @@
     - Show the startup retry action after a failed load.
     - Allow applications to display stored browser data while fetching the current data from their server.
     - Allow background workers to enumerate active sessions without renewing them.
+- 2026-12-20 **0.1.12**
+    - Share browser WebSocket reconnection and cleanup with JavaScript consumers.
+    - Share dashboard period selection and browser session startup.
