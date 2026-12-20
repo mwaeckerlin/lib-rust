@@ -52,3 +52,5 @@
     - Keep sidebar controls and board cards within narrow workspaces, style Markdown rules, and fit workspace diagrams on their print pages.
 - 2026-12-20 **0.1.16**
     - Keep editor fields and formatted content within narrow viewports and give Markdown rules a visible line.
+- 2026-12-20 **0.1.17**
+    - Reuse a bounded browser cache for verified display reads, with session isolation and observation timestamps.

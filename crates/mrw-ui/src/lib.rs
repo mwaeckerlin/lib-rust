@@ -1,5 +1,5 @@
-//! The browser interface of meiertobler-ui, built for reuse by other projects: the stylesheet with its
-//! design tokens, the header with language choice and compact status, line, bar, scatter, state
+//! Shared browser components and styles for Rust applications: the stylesheet with its design
+//! tokens, the header with language choice and compact status, line, bar, scatter, state
 //! and stacked charts with labelled series, the configurable overview, the display
 //! levels, the help popover, the fields of a value editor, the lines of a form and the small
 //! actions beside a value. The application brings its own cards, datapoints, help links, routes
@@ -34,6 +34,7 @@ pub mod period;
 pub mod pie_chart;
 pub mod popover;
 pub mod preferences;
+pub mod read_cache;
 pub mod reading;
 pub mod report;
 pub mod request;
@@ -190,6 +191,7 @@ mod tests {
         ("pie_chart.rs", include_str!("pie_chart.rs")),
         ("popover.rs", include_str!("popover.rs")),
         ("preferences.rs", include_str!("preferences.rs")),
+        ("read_cache.rs", include_str!("read_cache.rs")),
         ("reading.rs", include_str!("reading.rs")),
         ("report.rs", include_str!("report.rs")),
         ("request.rs", include_str!("request.rs")),
