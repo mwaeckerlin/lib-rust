@@ -66,8 +66,8 @@ pub fn open_session<T, A, S>(
     startup: Option<(RwSignal<bool>, RwSignal<Option<Failure>>)>,
     source: AuthModeSource<T>,
     browser: BrowserOidc,
-    read_auth: impl Fn(&'static str) -> A + 'static,
-    read_session: impl FnOnce(&'static str) -> S + 'static,
+    read_auth: impl Fn() -> A + 'static,
+    read_session: impl FnOnce() -> S + 'static,
     on_open: impl FnOnce(T) + 'static,
 ) where
     T: 'static,
@@ -82,20 +82,20 @@ pub fn open_session<T, A, S>(
                 uses_oidc
             };
             let configured_oidc = if matches!(&source, AuthModeSource::Configuration) {
-                if auth_mode().is_none() { set_auth_mode(read_auth("/api/auth").await?.mode); }
+                if auth_mode().is_none() { set_auth_mode(read_auth().await?.mode); }
                 Some(oidc())
             } else {
                 None
             };
             let landing = browser.landing();
-            match read_session("/api/session").await {
+            match read_session().await {
                 Ok(info) => {
                     let uses_oidc = match source {
                         AuthModeSource::Configuration => configured_oidc == Some(true),
                         AuthModeSource::Session { reported_mode, .. } => {
                             let mode = match reported_mode(&info) {
                                 Some(mode) => Some(mode),
-                                None => read_auth("/api/auth").await.ok().map(|auth| auth.mode),
+                                None => read_auth().await.ok().map(|auth| auth.mode),
                             };
                             mode.is_some_and(install_mode)
                         }
@@ -113,7 +113,7 @@ pub fn open_session<T, A, S>(
                     }
                     let uses_oidc = match configured_oidc {
                         Some(uses_oidc) => uses_oidc,
-                        None => install_mode(read_auth("/api/auth").await?.mode),
+                        None => install_mode(read_auth().await?.mode),
                     };
                     if uses_oidc {
                         if local_refusal { return Err(failure); }

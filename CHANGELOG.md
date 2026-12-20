@@ -42,3 +42,5 @@
 - 2026-12-20 **0.1.12**
     - Share browser WebSocket reconnection and cleanup with JavaScript consumers.
     - Share dashboard period selection and browser session startup.
+- 2026-12-20 **0.1.13**
+    - Let applications supply the requests for authentication mode and session startup.
