@@ -1682,8 +1682,8 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: baseline; padding: var(--short) 0.75rem; border-bottom: var(--hairline) solid var(--line); overflow-wrap: anywhere; hyphens: none; }
 thead th { color: var(--text-quiet); font-size: var(--size-small); border-bottom-color: var(--line-strong); }
 
-.editor { display: flex; flex-wrap: wrap; align-items: center; gap: var(--short); margin-top: var(--close); }
-.editor input.time { inline-size: 7rem; font-variant-numeric: tabular-nums; }
+.inline-value-editor { display: flex; flex-wrap: wrap; align-items: center; gap: var(--short); margin-top: var(--close); }
+.inline-value-editor input.time { inline-size: 7rem; font-variant-numeric: tabular-nums; }
 .value-line { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--short); font-variant-numeric: tabular-nums; }
 .value-line > .row-actions { order: 1; display: inline-flex; gap: var(--close); margin-inline-start: auto; }
 .value-line > :is(p, details, div, .raw) { order: 2; flex-basis: 100%; }

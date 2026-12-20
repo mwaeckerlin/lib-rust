@@ -1604,18 +1604,18 @@ dependencies = [
 
 [[package]]
 name = "mrw-assets"
-version = "0.1.17"
+version = "0.1.18"
 
 [[package]]
 name = "mrw-time"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "mrw-tree"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
  "base64 0.22.1",
  "harfrust",
@@ -1631,7 +1631,7 @@ dependencies = [
 
 [[package]]
 name = "mrw-ui"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
  "futures-util",
  "gloo-net",
@@ -1648,7 +1648,7 @@ dependencies = [
 
 [[package]]
 name = "mrw-web"
-version = "0.1.17"
+version = "0.1.18"
 dependencies = [
  "axum",
  "base64 0.22.1",

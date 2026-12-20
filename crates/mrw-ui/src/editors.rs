@@ -349,7 +349,7 @@ pub fn WriteEditor(
         });
     });
     view! {
-        <div class="editor">
+        <div class="editor inline-value-editor">
             {children()}
             <button type="button" class="save" node_ref=save_button on:click=move |_| on_save.run(())
                 disabled=move || blocked.get() || busy.get() || unchanged.get()>

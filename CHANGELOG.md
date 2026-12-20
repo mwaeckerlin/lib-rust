@@ -54,3 +54,6 @@
     - Keep editor fields and formatted content within narrow viewports and give Markdown rules a visible line.
 - 2026-12-20 **0.1.17**
     - Reuse a bounded browser cache for verified display reads, with session isolation and observation timestamps.
+- 2026-12-20 **0.1.18**
+    - Keep the Markdown source field's padding and border within its grid column.
+    - Scope the inline value-editor layout so Markdown blocks retain their native flow.
