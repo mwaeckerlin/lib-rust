@@ -229,9 +229,9 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 .task-editor>header { flex:none; }
 .task-editor form { flex:1; min-block-size:0; display:grid; grid-template-columns:minmax(var(--field-width),1fr) minmax(0,2fr); grid-template-rows:minmax(0,1fr) auto; align-items:stretch; gap:var(--short) var(--short); }
 .task-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--short); align-content:start; min-block-size:0; overflow:auto; }
-.task-fields>label { align-self:start; }
+.task-fields>label { align-self:start; min-inline-size:0; }
 .task-fields>label[data-field=Title],.task-fields>label[data-field=Description] { grid-column:1 / -1; }
-.task-fields label input,.task-fields label textarea,.task-fields label select { inline-size:100%; }
+.task-fields :is(input,textarea,select) { box-sizing:border-box; inline-size:100%; min-inline-size:0; }
 .task-fields label.check input { inline-size:auto; }
 .date-field { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:baseline; gap:var(--short); align-self:start; }
 .date-field>input { grid-column:1 / -1; inline-size:100%; min-inline-size:0; }
@@ -254,8 +254,8 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 .selection-options [role=option][data-selected] { background:var(--selection); }
 .selection-options [role=option] svg { visibility:hidden; }
 .selection-options [role=option][data-selected] svg { visibility:visible; }
-.identifier-field { display:grid; align-content:start; gap:var(--inset); min-inline-size:0; }
-.identifier-field>button { justify-self:start; border:0; padding:0; min-block-size:var(--space); font-size:var(--font-small); color:var(--accent); background:var(--clear); }
+.identifier-field { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:var(--inset); min-inline-size:0; }
+.identifier-field>button { justify-self:start; max-inline-size:100%; border:0; padding:0; min-block-size:var(--space); font-size:var(--font-small); color:var(--accent); background:var(--clear); white-space:normal; overflow-wrap:anywhere; }
 .identifier-field>small { font-size:var(--font-small); color:var(--quiet); }
 .task-editor form>footer { grid-column:1 / -1; display:flex; justify-content:start; gap:var(--short); margin:0; padding-block-start:var(--short); border-block-start:var(--border) solid var(--line); }
 .task-editor footer span { margin-inline-start:auto; font-size:var(--font-small); color:var(--quiet); }
@@ -297,7 +297,7 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 .markdown-preview h2,.formatted-editor .milkdown .ProseMirror h2 { font-size:calc(var(--font-body) * 1.2); }
 .markdown-preview>:first-child,.formatted-editor .milkdown .ProseMirror>:first-child,.formatted-editor .milkdown .ProseMirror>h2:first-of-type { margin-block-start:0; }
 .formatted-editor .milkdown .ProseMirror p { font-size:var(--font-body); line-height:var(--line-height); padding:0; }
-.markdown-preview hr,.formatted-editor .milkdown .ProseMirror hr { margin-block:var(--space); border:0; border-block-start:var(--border) solid var(--line); }
+.markdown-preview hr,.formatted-editor .milkdown .ProseMirror hr { display:block; box-sizing:border-box; block-size:var(--border); margin-block:var(--space); padding:0; border:0; border-block-start:var(--border) solid var(--line); background:var(--clear); }
 .formatted-editor .milkdown .ProseMirror code { font-family:var(--font-code); font-size:var(--font-small); line-height:var(--line-height); background:var(--canvas); color:var(--ink); border-radius:var(--radius); padding-inline:var(--close); }
 .formatted-editor .milkdown .ProseMirror pre { padding:var(--short); border-radius:var(--radius); background:var(--canvas); }
 .formatted-editor .milkdown .ProseMirror pre code { padding:0; background:var(--clear); }
@@ -384,10 +384,11 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
   .selection-values button,.selection-search button,.date-field>button,.identifier-field>button { min-block-size:var(--touch-size); }
   .formatted-editor .milkdown .milkdown-top-bar .top-bar-item { inline-size:var(--touch-size); block-size:var(--touch-size); min-block-size:var(--touch-size); }
   .formatted-editor .milkdown .milkdown-top-bar .top-bar-heading-button,.formatted-editor .milkdown .milkdown-top-bar .top-bar-heading-option,.formatted-editor .milkdown .milkdown-link-edit>.link-edit>.button { min-block-size:var(--touch-size); block-size:auto; }
+  .formatted-editor .milkdown .ProseMirror { min-inline-size:0; overflow-wrap:anywhere; }
   .markdown-preview table,.formatted-editor .milkdown .ProseMirror table { inline-size:100%; table-layout:fixed; overflow-wrap:anywhere; --default-cell-min-width:0; }
   .markdown-preview :is(td,th),.formatted-editor .milkdown .ProseMirror :is(td,th) { min-inline-size:0; padding:var(--inset); overflow-wrap:anywhere; }
   .markdown-preview img,.formatted-editor img { max-inline-size:100%; block-size:auto; }
-  .formatted-editor .milkdown .cm-content { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .formatted-editor .milkdown .cm-content { flex-shrink:1; min-inline-size:0; white-space:pre-wrap; overflow-wrap:anywhere; }
   .formatted-editor .milkdown .cm-line { overflow-wrap:anywhere; }
   .formatted-editor .milkdown-code-block { padding:var(--short); min-inline-size:0; }
   dialog { padding: var(--short); }

@@ -50,3 +50,5 @@
 - 2026-12-20 **0.1.15**
     - Drop dragged cards at the visibly marked position when the layout reflows.
     - Keep sidebar controls and board cards within narrow workspaces, style Markdown rules, and fit workspace diagrams on their print pages.
+- 2026-12-20 **0.1.16**
+    - Keep editor fields and formatted content within narrow viewports and give Markdown rules a visible line.
