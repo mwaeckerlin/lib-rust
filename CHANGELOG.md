@@ -44,3 +44,6 @@
     - Share dashboard period selection and browser session startup.
 - 2026-12-20 **0.1.13**
     - Let applications supply the requests for authentication mode and session startup.
+- 2026-12-20 **0.1.14**
+    - Keep the narrow sidebar below the header and the task preview inside the viewport.
+    - Preserve the widths of board columns and the spacing and size of formatted headings.
