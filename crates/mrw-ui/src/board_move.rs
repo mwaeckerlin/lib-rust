@@ -362,11 +362,9 @@ pub(crate) fn ChartGrip(key: String, #[prop(into)] label: Signal<String>, on_mov
     });
     let key = StoredValue::new(key);
     let up = move |ev: PointerEvent| {
-        let Some(destination) = active.try_update_value(|drag| {
-            let drag = drag.as_mut().filter(|d| d.pointer == ev.pointer_id())?;
-            let point = (ev.client_x(), ev.client_y());
-            if !drag.inside(point) { return Some(None); }
-            if point != drag.point || drag.target.is_none() { drag.point = point; drag.follow(); drag.mark_target(); }
+        let Some(destination) = active.try_with_value(|drag| {
+            let drag = drag.as_ref().filter(|d| d.pointer == ev.pointer_id())?;
+            // Use the visible drop marker even if the layout changed under the pointer.
             Some(drag.destination(key.get_value()))
         }).flatten() else { return };
         clear(destination);

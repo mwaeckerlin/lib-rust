@@ -47,3 +47,6 @@
 - 2026-12-20 **0.1.14**
     - Keep the narrow sidebar below the header and the task preview inside the viewport.
     - Preserve the widths of board columns and the spacing and size of formatted headings.
+- 2026-12-20 **0.1.15**
+    - Drop dragged cards at the visibly marked position when the layout reflows.
+    - Keep sidebar controls and board cards within narrow workspaces, style Markdown rules, and fit workspace diagrams on their print pages.

@@ -106,7 +106,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--canvas);
 .file-actions { display:flex; flex-wrap:wrap; gap:var(--inset); padding-block:var(--short); border-block:var(--border) solid var(--line); }
 .file-actions button { flex:1 1 max-content; font-size:var(--font-small); justify-content:center; }
 .project-sidebar summary { cursor:pointer; padding-block:var(--inset); font-size:var(--font-small); }
-.filter-fields,.image-actions { display:grid; gap:var(--short); }
+.filter-fields,.image-actions { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--short); }
 .workspace { min-inline-size:0; min-block-size:0; padding:var(--workspace-gap); display:grid; grid-template-rows:auto minmax(0,1fr); gap:var(--workspace-gap); overflow:hidden; }
 .workspace-heading { display:flex; align-items:center; gap:var(--short); min-inline-size:0; min-block-size:var(--control-size); }
 .workspace-heading>button { min-block-size:var(--control-size); padding:var(--close) var(--short); }
@@ -297,6 +297,7 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 .markdown-preview h2,.formatted-editor .milkdown .ProseMirror h2 { font-size:calc(var(--font-body) * 1.2); }
 .markdown-preview>:first-child,.formatted-editor .milkdown .ProseMirror>:first-child,.formatted-editor .milkdown .ProseMirror>h2:first-of-type { margin-block-start:0; }
 .formatted-editor .milkdown .ProseMirror p { font-size:var(--font-body); line-height:var(--line-height); padding:0; }
+.markdown-preview hr,.formatted-editor .milkdown .ProseMirror hr { margin-block:var(--space); border:0; border-block-start:var(--border) solid var(--line); }
 .formatted-editor .milkdown .ProseMirror code { font-family:var(--font-code); font-size:var(--font-small); line-height:var(--line-height); background:var(--canvas); color:var(--ink); border-radius:var(--radius); padding-inline:var(--close); }
 .formatted-editor .milkdown .ProseMirror pre { padding:var(--short); border-radius:var(--radius); background:var(--canvas); }
 .formatted-editor .milkdown .ProseMirror pre code { padding:0; background:var(--clear); }
@@ -376,7 +377,6 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
   .toolbar { align-items: start; }
   .board { display:grid; grid-template-columns:minmax(0,1fr); block-size:auto; min-block-size:100%; align-content:start; overflow:visible; }
   .board-column { overflow:visible; }
-  .task-card { inline-size:100%; }
   .task-card footer button { min-block-size:var(--touch-size); }
   .members label { grid-template-columns:minmax(0,1fr); }
   .history-list button,.revision>*,.sprint-planning section,.sprint-planning form { min-inline-size:0; }
@@ -399,7 +399,7 @@ dialog.task-editor[open] { display:flex; flex-direction:column; gap:var(--short)
 @media print {
   .markdown-list .list-title { display:inline; }
   .list-handle,.list-help,.list-root-drop,.list-move-status { display:none; }
-  .project-sidebar,.workspace-heading,.workspace-message,.app-header,.toolbar,.filters,.app-footer,.task-list,.breadcrumbs,.task-tree-host,.bubble-tooltip,.workspace>[role=status],.workspace>[role=alert],button { display: none; }
+  .app-layout[data-workspace-content] > .header-host,.project-sidebar,.workspace-heading,.workspace-message,.toolbar,.filters,.app-footer,.task-list,.breadcrumbs,.task-tree-host,.bubble-tooltip,.workspace>[role=status],.workspace>[role=alert],button { display: none; }
   .application,.work-area { display:block; block-size:auto; overflow:visible; }
   .workspace { display:block; padding:0; overflow:visible; }
   .bubble-view { block-size:var(--page-block); }
